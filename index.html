@@ -1,0 +1,3407 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>英検 4択英単語＆英文法ゲーム</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: M PLUS Rounded 1c -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+            background-color: #f0f9ff;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        input, textarea, select {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .btn-3d {
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 0px 0 transparent !important;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.7); opacity: 0; }
+            70% { transform: scale(1.06); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.35s ease-in-out;
+        }
+        @keyframes stampDrop {
+            0% { transform: scale(2.5) rotate(-15deg); opacity: 0; }
+            60% { transform: scale(0.9) rotate(5deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        .animate-stamp {
+            animation: stampDrop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .safe-pb {
+            padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+        }
+        .safe-pt {
+            padding-top: max(1rem, env(safe-area-inset-top));
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between text-slate-800 bg-gradient-to-b from-sky-100 via-blue-50 to-amber-50">
+
+    <div id="app" class="w-full max-w-md min-h-screen flex flex-col justify-between px-4 safe-pt safe-pb relative overflow-x-hidden">
+
+        <!-- ==========================================
+             1. プレイヤー選択画面
+             ========================================== -->
+        <div id="screen-select" class="flex-1 flex flex-col justify-center py-6 space-y-6">
+            <div class="text-center space-y-2">
+                <div class="inline-block bg-emerald-500 text-white font-extrabold text-xs px-3.5 py-1 rounded-full shadow-sm tracking-wider">
+                    ✨ 楽しくマスター！英検学習アプリ
+                </div>
+                <h1 class="text-3xl font-extrabold text-sky-600 drop-shadow-sm leading-tight">
+                    英検チャレンジ<br>
+                    <span class="text-2xl text-slate-700">英単語＆4択英文法</span>
+                </h1>
+                <p class="text-sm text-slate-500 font-bold">あそぶ プレイヤーを えらんでね！</p>
+            </div>
+
+            <div class="space-y-4">
+                <!-- プレイヤー1 -->
+                <div class="bg-white rounded-3xl p-5 shadow-md border-4 border-sky-200 relative">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-14 h-14 rounded-2xl bg-sky-100 flex items-center justify-center text-3xl shadow-inner">
+                                🐶
+                            </div>
+                            <div>
+                                <div class="flex items-center space-x-2">
+                                    <span id="select-name-0" class="text-xl font-extrabold text-slate-800">プレイヤー1</span>
+                                    <button onclick="openNameModal(0)" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 active:scale-95" aria-label="名前を変更">
+                                        <i class="fa-solid fa-pen text-xs"></i>
+                                    </button>
+                                </div>
+                                <div class="text-xs font-bold text-slate-400 mt-0.5 flex flex-wrap gap-x-2">
+                                    <span>ポイント: <span id="select-pts-0" class="text-amber-500 font-extrabold">0</span> pt</span>
+                                    <span>単語: <span id="select-mastery-0" class="text-emerald-500 font-extrabold">0</span>%</span>
+                                    <span>文法: <span id="select-grammar-mastery-0" class="text-cyan-600 font-extrabold">0</span>%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="selectPlayer(0)" class="btn-3d w-full py-3.5 bg-sky-500 hover:bg-sky-400 text-white font-extrabold text-lg rounded-2xl shadow-[0_5px_0_#0284c7]">
+                        このプレイヤーで あそぶ！
+                    </button>
+                </div>
+
+                <!-- プレイヤー2 -->
+                <div class="bg-white rounded-3xl p-5 shadow-md border-4 border-rose-200 relative">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-14 h-14 rounded-2xl bg-rose-100 flex items-center justify-center text-3xl shadow-inner">
+                                🐱
+                            </div>
+                            <div>
+                                <div class="flex items-center space-x-2">
+                                    <span id="select-name-1" class="text-xl font-extrabold text-slate-800">プレイヤー2</span>
+                                    <button onclick="openNameModal(1)" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 active:scale-95" aria-label="名前を変更">
+                                        <i class="fa-solid fa-pen text-xs"></i>
+                                    </button>
+                                </div>
+                                <div class="text-xs font-bold text-slate-400 mt-0.5 flex flex-wrap gap-x-2">
+                                    <span>ポイント: <span id="select-pts-1" class="text-amber-500 font-extrabold">0</span> pt</span>
+                                    <span>単語: <span id="select-mastery-1" class="text-emerald-500 font-extrabold">0</span>%</span>
+                                    <span>文法: <span id="select-grammar-mastery-1" class="text-cyan-600 font-extrabold">0</span>%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="selectPlayer(1)" class="btn-3d w-full py-3.5 bg-rose-500 hover:bg-rose-400 text-white font-extrabold text-lg rounded-2xl shadow-[0_5px_0_#e11d48]">
+                        このプレイヤーで あそぶ！
+                    </button>
+                </div>
+            </div>
+
+            <div class="text-center space-y-2 mt-2">
+                <div class="flex items-center justify-center space-x-2">
+                    <button onclick="testVoice()" class="bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-800 border-2 border-amber-300 font-extrabold text-xs px-4 py-2 rounded-full shadow-sm transition">
+                        <i class="fa-solid fa-volume-high mr-1 text-amber-600"></i> 🔊 音声テスト
+                    </button>
+                    <button onclick="openPinModal()" class="bg-white hover:bg-slate-100 active:scale-95 text-slate-600 border-2 border-slate-200 font-extrabold text-xs px-3.5 py-2 rounded-full shadow-sm transition">
+                        <i class="fa-solid fa-key mr-1 text-sky-500"></i> 🔑 引き継ぎ
+                    </button>
+                </div>
+                <p id="voice-test-status" class="text-[11px] text-slate-500 font-bold">※メディア音量をあげてテストしてね（iPhoneはマナーモードOFF）</p>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             2. マイページ＆メニュー画面
+             ========================================== -->
+        <div id="screen-home" class="hidden flex-1 flex flex-col space-y-4 pb-4">
+            <!-- ヘッダーバー -->
+            <div class="flex items-center justify-between bg-white px-3.5 py-3 rounded-2xl shadow-sm border-2 border-slate-100">
+                <div class="flex items-center space-x-2 min-w-0">
+                    <span id="home-avatar" class="text-2xl shrink-0">🐶</span>
+                    <div class="min-w-0">
+                        <div class="flex items-center space-x-1">
+                            <span id="home-player-name" class="font-extrabold text-sm sm:text-base text-slate-800 truncate">プレイヤー1</span>
+                            <button onclick="openNameModal(currentPlayerIndex)" class="text-slate-400 hover:text-slate-600 p-1 shrink-0" aria-label="名前を変更">
+                                <i class="fa-solid fa-pen text-xs"></i>
+                            </button>
+                        </div>
+                        <div class="flex items-center space-x-1.5">
+                            <span id="home-level-badge" class="text-[10px] font-extrabold bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full">英検5級</span>
+                            <span id="home-pin-badge" class="text-[10px] font-bold text-slate-400">PIN未設定</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-1.5 shrink-0">
+                    <button onclick="openSettingsModal()" class="text-xs font-extrabold bg-amber-100 hover:bg-amber-200 text-amber-800 px-2.5 py-2 rounded-xl active:scale-95 transition" title="設定・ごほうび">
+                        <i class="fa-solid fa-gear mr-0.5"></i>設定
+                    </button>
+                    <button onclick="openPinModal()" class="text-xs font-extrabold bg-sky-50 hover:bg-sky-100 text-sky-600 px-2.5 py-2 rounded-xl active:scale-95 transition" title="引き継ぎ">
+                        <i class="fa-solid fa-key"></i>
+                    </button>
+                    <button onclick="goToSelectScreen()" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 px-2.5 py-2 rounded-xl active:scale-95 transition">
+                        <i class="fa-solid fa-repeat"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 成績ダッシュボード＆マスター率バー -->
+            <div class="bg-white rounded-3xl p-4 shadow-sm border-2 border-amber-100 space-y-3">
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-amber-50 rounded-2xl p-2.5 flex items-center space-x-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-amber-400 text-white flex items-center justify-center text-lg shadow-sm shrink-0">
+                            <i class="fa-solid fa-star"></i>
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-bold text-amber-700">るいけいポイント</div>
+                            <div class="text-lg font-extrabold text-amber-600 leading-tight"><span id="home-total-pts">0</span> <span class="text-xs">pt</span></div>
+                        </div>
+                    </div>
+                    <div class="bg-orange-50 rounded-2xl p-2.5 flex items-center space-x-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-orange-500 text-white flex items-center justify-center text-lg shadow-sm shrink-0">
+                            <i class="fa-solid fa-fire"></i>
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-bold text-orange-700">さいこうコンボ</div>
+                            <div class="text-lg font-extrabold text-orange-600 leading-tight"><span id="home-max-combo">0</span> <span class="text-xs">れんぞく</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 単語マスター率（選択中の級ごと） -->
+                <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <div class="flex items-center space-x-1.5">
+                            <span class="text-sm font-extrabold text-emerald-800">
+                                <i class="fa-solid fa-book-open text-emerald-500 mr-1"></i><span id="home-word-mastery-title">単語マスター率</span>
+                            </span>
+                            <span id="home-mastery-count" class="text-[11px] font-bold text-emerald-600 bg-white px-2 py-0.5 rounded-full border border-emerald-200">0/312語</span>
+                        </div>
+                        <span class="text-xl font-extrabold text-emerald-600"><span id="home-mastery-percent">0</span><span class="text-xs ml-0.5">%</span></span>
+                    </div>
+                    <div class="w-full h-3 bg-emerald-200/60 rounded-full overflow-hidden mb-2.5">
+                        <div id="home-mastery-bar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <button onclick="openWordbook()" class="w-full py-2 bg-white hover:bg-emerald-100 text-emerald-700 border-2 border-emerald-300 font-extrabold text-xs rounded-xl shadow-xs flex items-center justify-center space-x-1.5 active:scale-98 transition">
+                        <i class="fa-solid fa-list-check text-emerald-500"></i>
+                        <span>単語ちょう（覚えた・にがてリスト）を見る</span>
+                        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                    </button>
+                </div>
+
+                <!-- 文法マスター率（選択中の級ごと） -->
+                <div class="bg-cyan-50/70 border border-cyan-200 rounded-2xl p-3">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <div class="flex items-center space-x-1.5">
+                            <span class="text-sm font-extrabold text-cyan-800">
+                                <i class="fa-solid fa-pen-to-square text-cyan-500 mr-1"></i><span id="home-grammar-mastery-title">文法マスター率</span>
+                            </span>
+                            <span id="home-grammar-mastery-count" class="text-[11px] font-bold text-cyan-600 bg-white px-2 py-0.5 rounded-full border border-cyan-200">0/100問</span>
+                        </div>
+                        <span class="text-xl font-extrabold text-cyan-600"><span id="home-grammar-mastery-percent">0</span><span class="text-xs ml-0.5">%</span></span>
+                    </div>
+                    <div class="w-full h-3 bg-cyan-200/60 rounded-full overflow-hidden mb-2.5">
+                        <div id="home-grammar-mastery-bar" class="h-full bg-gradient-to-r from-cyan-400 to-blue-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <button onclick="openGrammarbook()" class="w-full py-2 bg-white hover:bg-cyan-100 text-cyan-700 border-2 border-cyan-300 font-extrabold text-xs rounded-xl shadow-xs flex items-center justify-center space-x-1.5 active:scale-98 transition">
+                        <i class="fa-solid fa-book-bookmark text-cyan-500"></i>
+                        <span>文法ちょう（覚えた・にがてリスト）を見る</span>
+                        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- クイズ設定＆スタートエリア -->
+            <div class="bg-white rounded-3xl p-4 shadow-md border-2 border-sky-100 space-y-4">
+                <!-- モード切替 -->
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-400 mb-1.5">① 出題モードを えらぶ</label>
+                    <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl">
+                        <button id="mode-btn-normal" onclick="setGameMode('normal')" class="py-2.5 px-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center space-x-1.5 bg-sky-500 text-white shadow-sm transition">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>通常モード</span>
+                        </button>
+                        <button id="mode-btn-listening" onclick="setGameMode('listening')" class="py-2.5 px-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center space-x-1.5 text-slate-500 hover:text-slate-700 transition">
+                            <i class="fa-solid fa-headphones"></i>
+                            <span>リスニング</span>
+                        </button>
+                    </div>
+                    <p id="mode-desc" class="text-[11px] text-slate-500 font-bold mt-1.5 text-center">
+                        英単語のスペルと音声を聞いて意味を当てよう！
+                    </p>
+                </div>
+
+                <!-- ジャンル＆特訓モード選択 -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="text-xs font-extrabold text-slate-400">② ジャンル・特訓を えらんでスタート！</label>
+                        <button onclick="openSettingsModal()" class="text-[11px] font-extrabold text-amber-600 bg-amber-50 hover:bg-amber-100 px-2.5 py-0.5 rounded-full border border-amber-200">
+                            <span id="home-current-level-inline">英検5級</span>を変更 <i class="fa-solid fa-chevron-right text-[9px]"></i>
+                        </button>
+                    </div>
+
+                    <!-- 今日の勉強ノルマボタン -->
+                    <div class="mb-2.5">
+                        <button onclick="startGame('今日の勉強')" class="btn-3d w-full py-3.5 px-4 bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 hover:from-amber-300 hover:to-rose-400 text-white font-extrabold text-sm sm:text-base rounded-2xl shadow-[0_5px_0_#c2410c] flex items-center justify-center space-x-2">
+                            <span class="text-lg">🌟</span>
+                            <span id="btn-daily-study-label">今日の勉強（単語20問＋文法10問）</span>
+                        </button>
+                    </div>
+
+                    <!-- にがて特訓 ＆ 未学習チャレンジ -->
+                    <div class="grid grid-cols-2 gap-2.5 mb-2.5">
+                        <button id="btn-weak-training" onclick="startGame('にがて特訓')" class="btn-3d py-3 px-2.5 bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-400 hover:to-orange-400 text-white font-extrabold text-xs sm:text-sm rounded-2xl shadow-[0_4px_0_#be123c] flex flex-col items-center justify-center relative">
+                            <span class="flex items-center space-x-1">
+                                <i class="fa-solid fa-fire-flame-curved"></i>
+                                <span>にがて特訓</span>
+                            </span>
+                            <span id="badge-weak-count" class="text-[10px] bg-white/25 px-2 py-0.5 rounded-full mt-0.5">対象 0問</span>
+                        </button>
+                        <button id="btn-unlearned-challenge" onclick="startGame('未学習チャレンジ')" class="btn-3d py-3 px-2.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-extrabold text-xs sm:text-sm rounded-2xl shadow-[0_4px_0_#047857] flex flex-col items-center justify-center relative">
+                            <span class="flex items-center space-x-1">
+                                <i class="fa-solid fa-seedling"></i>
+                                <span>まだやってない</span>
+                            </span>
+                            <span id="badge-unlearned-count" class="text-[10px] bg-white/25 px-2 py-0.5 rounded-full mt-0.5">残り 312語</span>
+                        </button>
+                    </div>
+
+                    <!-- 5級ジャンル別ボタン（5級または総合のとき表示） -->
+                    <div id="home-genre-grid" class="grid grid-cols-2 gap-2.5">
+                        <button onclick="startGame('すべて')" class="btn-3d py-3 px-3 bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-sm rounded-2xl shadow-[0_4px_0_#4338ca] flex items-center justify-center space-x-1.5">
+                            <i class="fa-solid fa-layer-group"></i>
+                            <span>すべて</span>
+                        </button>
+                        <button onclick="startGame('数字・時')" class="btn-3d py-3 px-3 bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold text-sm rounded-2xl shadow-[0_4px_0_#059669] flex items-center justify-center space-x-1.5">
+                            <i class="fa-solid fa-clock"></i>
+                            <span>数字・時</span>
+                        </button>
+                        <button onclick="startGame('基本単語')" class="btn-3d py-3 px-3 bg-sky-500 hover:bg-sky-400 text-white font-extrabold text-sm rounded-2xl shadow-[0_4px_0_#0284c7] flex items-center justify-center space-x-1.5">
+                            <i class="fa-solid fa-apple-whole"></i>
+                            <span>基本単語</span>
+                        </button>
+                        <button onclick="startGame('一般動詞')" class="btn-3d py-3 px-3 bg-amber-500 hover:bg-amber-400 text-white font-extrabold text-sm rounded-2xl shadow-[0_4px_0_#d97706] flex items-center justify-center space-x-1.5">
+                            <i class="fa-solid fa-person-running"></i>
+                            <span>一般動詞</span>
+                        </button>
+                        <button onclick="startGame('会話表現')" class="btn-3d py-3 px-3 bg-pink-500 hover:bg-pink-400 text-white font-extrabold text-sm rounded-2xl shadow-[0_4px_0_#db2777] flex items-center justify-center space-x-1.5">
+                            <i class="fa-solid fa-comments"></i>
+                            <span>会話表現</span>
+                        </button>
+                        <button onclick="startGame('重要熟語')" class="btn-3d py-3 px-3 bg-purple-500 hover:bg-purple-400 text-white font-extrabold text-sm rounded-2xl shadow-[0_4px_0_#7e22ce] flex items-center justify-center space-x-1.5">
+                            <i class="fa-solid fa-puzzle-piece"></i>
+                            <span>重要熟語</span>
+                        </button>
+                    </div>
+
+                    <!-- 5級以外の級を選んでいるときの「この級の単語」ボタン -->
+                    <div id="home-level-word-single" class="hidden">
+                        <button onclick="startGame('すべて')" class="btn-3d w-full py-3.5 px-4 bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-sm rounded-2xl shadow-[0_4px_0_#4338ca] flex items-center justify-center space-x-2">
+                            <i class="fa-solid fa-layer-group"></i>
+                            <span id="home-level-word-btn-label">この級の単語を解く</span>
+                        </button>
+                    </div>
+
+                    <!-- 4択英文法（空欄穴埋め）モード -->
+                    <div class="mt-2.5 pt-2.5 border-t border-slate-100 space-y-2.5">
+                        <button onclick="startGame('英文法')" class="btn-3d w-full py-3.5 px-4 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-extrabold text-sm rounded-2xl shadow-[0_4px_0_#0369a1] flex items-center justify-center space-x-2">
+                            <i class="fa-solid fa-pen-to-square text-base"></i>
+                            <span id="btn-grammar-start-label">✏️ 4択英文法（英検5級）</span>
+                        </button>
+
+                        <!-- 単語追加モードボタン -->
+                        <button onclick="openAddWordsModal()" class="btn-3d w-full py-3 px-4 bg-slate-800 hover:bg-slate-700 text-white font-extrabold text-xs sm:text-sm rounded-2xl shadow-[0_4px_0_#0f172a] flex items-center justify-center space-x-2">
+                            <i class="fa-solid fa-circle-plus text-emerald-400 text-base"></i>
+                            <span>➕ 単語追加モード（CSV・AIプロンプト対応）</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 学習カレンダー（スタンプ帳） -->
+            <div class="bg-white rounded-3xl p-4 shadow-sm border-2 border-rose-100">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="font-extrabold text-base text-slate-700 flex items-center">
+                        <i class="fa-solid fa-calendar-check text-rose-500 mr-2"></i>
+                        <span id="calendar-month-title">2026年12月</span>のスタンプ帳
+                    </h2>
+                    <span class="text-[11px] font-bold bg-rose-50 text-rose-600 px-2.5 py-1 rounded-full">
+                        クリアで💮！
+                    </span>
+                </div>
+                <div class="grid grid-cols-7 text-center text-xs font-extrabold mb-1.5">
+                    <div class="text-rose-500">日</div>
+                    <div class="text-slate-500">月</div>
+                    <div class="text-slate-500">火</div>
+                    <div class="text-slate-500">水</div>
+                    <div class="text-slate-500">木</div>
+                    <div class="text-slate-500">金</div>
+                    <div class="text-sky-500">土</div>
+                </div>
+                <div id="calendar-grid" class="grid grid-cols-7 gap-1.5 text-center"></div>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             2.5 単語ちょう（進捗・にがて一覧）画面
+             ========================================== -->
+        <div id="screen-wordbook" class="hidden flex-1 flex flex-col space-y-3 pb-4">
+            <div class="flex items-center justify-between bg-white px-4 py-3 rounded-2xl shadow-sm border-2 border-emerald-100">
+                <button onclick="backToHome()" class="text-sm font-extrabold text-slate-600 hover:text-slate-800 flex items-center space-x-1 py-1 px-2 rounded-xl bg-slate-100 active:scale-95">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>もどる</span>
+                </button>
+                <h2 class="font-extrabold text-sm sm:text-base text-emerald-700">
+                    <i class="fa-solid fa-book-open mr-1"></i><span id="wb-title">単語ちょう</span>
+                </h2>
+                <div class="text-xs font-extrabold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+                    網羅率 <span id="wb-mastery-percent">0</span>%
+                </div>
+            </div>
+
+            <div class="bg-white p-2 rounded-2xl shadow-xs border border-slate-100 space-y-2">
+                <div class="grid grid-cols-4 gap-1.5">
+                    <button id="wb-tab-all" onclick="setWordbookFilter('all')" class="py-2 px-1 rounded-xl font-extrabold text-xs bg-sky-500 text-white shadow-xs transition">
+                        すべて<br><span id="wb-count-all" class="text-[10px] opacity-90">(0)</span>
+                    </button>
+                    <button id="wb-tab-unlearned" onclick="setWordbookFilter('unlearned')" class="py-2 px-1 rounded-xl font-extrabold text-xs bg-slate-100 text-slate-600 transition">
+                        未学習<br><span id="wb-count-unlearned" class="text-[10px] opacity-80">(0)</span>
+                    </button>
+                    <button id="wb-tab-weak" onclick="setWordbookFilter('weak')" class="py-2 px-1 rounded-xl font-extrabold text-xs bg-slate-100 text-slate-600 transition">
+                        にがて<br><span id="wb-count-weak" class="text-[10px] opacity-80">(0)</span>
+                    </button>
+                    <button id="wb-tab-mastered" onclick="setWordbookFilter('mastered')" class="py-2 px-1 rounded-xl font-extrabold text-xs bg-slate-100 text-slate-600 transition">
+                        おぼえた<br><span id="wb-count-mastered" class="text-[10px] opacity-80">(0)</span>
+                    </button>
+                </div>
+
+                <div id="wb-genre-bar" class="flex items-center space-x-1.5 overflow-x-auto no-scrollbar pt-1 pb-0.5">
+                    <!-- JSで動的生成 -->
+                </div>
+            </div>
+
+            <div id="wordbook-list" class="flex-1 space-y-2.5 overflow-y-auto pr-0.5"></div>
+        </div>
+
+        <!-- ==========================================
+             2.6 文法ちょう（進捗・にがて一覧）画面
+             ========================================== -->
+        <div id="screen-grammarbook" class="hidden flex-1 flex flex-col space-y-3 pb-4">
+            <div class="flex items-center justify-between bg-white px-4 py-3 rounded-2xl shadow-sm border-2 border-cyan-100">
+                <button onclick="backToHome()" class="text-sm font-extrabold text-slate-600 hover:text-slate-800 flex items-center space-x-1 py-1 px-2 rounded-xl bg-slate-100 active:scale-95">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>もどる</span>
+                </button>
+                <h2 class="font-extrabold text-sm sm:text-base text-cyan-700">
+                    <i class="fa-solid fa-book-bookmark mr-1"></i><span id="gb-title">文法ちょう</span>
+                </h2>
+                <div class="text-xs font-extrabold text-cyan-600 bg-cyan-50 px-2.5 py-1 rounded-full border border-cyan-200">
+                    網羅率 <span id="gb-mastery-percent">0</span>%
+                </div>
+            </div>
+
+            <div class="bg-white p-2 rounded-2xl shadow-xs border border-slate-100">
+                <div class="grid grid-cols-4 gap-1.5">
+                    <button id="gb-tab-all" onclick="setGrammarbookFilter('all')" class="py-2 px-1 rounded-xl font-extrabold text-xs bg-cyan-500 text-white shadow-xs transition">
+                        すべて<br><span id="gb-count-all" class="text-[10px] opacity-90">(0)</span>
+                    </button>
+                    <button id="gb-tab-unlearned" onclick="setGrammarbookFilter('unlearned')" class="py-2 px-1 rounded-xl font-extrabold text-xs bg-slate-100 text-slate-600 transition">
+                        未学習<br><span id="gb-count-unlearned" class="text-[10px] opacity-80">(0)</span>
+                    </button>
+                    <button id="gb-tab-weak" onclick="setGrammarbookFilter('weak')" class="py-2 px-1 rounded-xl font-extrabold text-xs bg-slate-100 text-slate-600 transition">
+                        にがて<br><span id="gb-count-weak" class="text-[10px] opacity-80">(0)</span>
+                    </button>
+                    <button id="gb-tab-mastered" onclick="setGrammarbookFilter('mastered')" class="py-2 px-1 rounded-xl font-extrabold text-xs bg-slate-100 text-slate-600 transition">
+                        おぼえた<br><span id="gb-count-mastered" class="text-[10px] opacity-80">(0)</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="grammarbook-list" class="flex-1 space-y-2.5 overflow-y-auto pr-0.5"></div>
+        </div>
+
+        <!-- ==========================================
+             3. クイズプレイ画面
+             ========================================== -->
+        <div id="screen-quiz" class="hidden flex-1 flex flex-col justify-between py-2">
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <button onclick="confirmQuitQuiz()" class="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center text-slate-500 hover:text-slate-700 active:scale-95">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                    <div class="flex items-center space-x-2">
+                        <span id="quiz-genre-badge" class="bg-sky-100 text-sky-700 text-xs font-extrabold px-3 py-1 rounded-full">
+                            すべて
+                        </span>
+                        <span class="bg-white text-slate-700 text-sm font-extrabold px-3 py-1 rounded-full shadow-xs border border-slate-100">
+                            だい <span id="quiz-current-num" class="text-sky-600 text-base">1</span> / <span id="quiz-total-num">10</span> もん
+                        </span>
+                    </div>
+                    <div class="bg-amber-400 text-white font-extrabold text-sm px-3 py-1.5 rounded-full shadow-sm">
+                        <span id="quiz-session-score">0</span> pt
+                    </div>
+                </div>
+
+                <div class="w-full h-3 bg-white rounded-full overflow-hidden shadow-inner p-0.5">
+                    <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-indigo-500 rounded-full transition-all duration-300" style="width: 10%"></div>
+                </div>
+            </div>
+
+            <div class="my-auto py-3">
+                <div id="question-card" class="bg-white rounded-3xl p-6 shadow-md border-4 border-sky-200 text-center relative min-h-[190px] flex flex-col items-center justify-center">
+                    <div id="combo-badge" class="hidden absolute -top-4 right-4 bg-gradient-to-r from-orange-500 to-rose-500 text-white font-extrabold text-sm px-3.5 py-1 rounded-full shadow-md animate-pop">
+                        🔥 <span id="combo-count-text">2</span> れんぞく！ (+<span id="combo-bonus-text">5</span>pt)
+                    </div>
+
+                    <div id="quiz-mode-label" class="text-xs font-extrabold text-slate-400 mb-2">
+                        <i class="fa-solid fa-volume-high text-sky-400 mr-1"></i>英語の意味をえらぼう！
+                    </div>
+
+                    <div id="quiz-word-display" class="text-3xl sm:text-4xl font-extrabold text-slate-800 tracking-wide my-2 break-words max-w-full">
+                        apple
+                    </div>
+
+                    <button id="btn-speak-again" onclick="speakCurrentWord()" class="mt-3 inline-flex items-center space-x-2 bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-800 font-extrabold text-sm px-5 py-2.5 rounded-full transition shadow-xs">
+                        <i class="fa-solid fa-volume-high text-amber-600 text-base"></i>
+                        <span>もう一度聞く</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="choices-container" class="grid grid-cols-1 gap-3 pb-2"></div>
+        </div>
+
+        <!-- ==========================================
+             4. 結果発表画面
+             ========================================== -->
+        <div id="screen-result" class="hidden flex-1 flex flex-col justify-center items-center text-center py-6 space-y-5">
+            <div class="bg-white w-full rounded-3xl p-6 shadow-lg border-4 border-amber-200 space-y-5 relative overflow-hidden">
+                <div class="space-y-1">
+                    <div class="text-amber-500 font-extrabold text-sm tracking-widest">CLEAR!</div>
+                    <h2 class="text-2xl font-extrabold text-slate-800">おつかれさま！</h2>
+                </div>
+
+                <div class="bg-amber-50 rounded-2xl p-4 space-y-2 border-2 border-amber-100">
+                    <div class="text-xs font-bold text-amber-700">こんかいの 獲得ポイント</div>
+                    <div class="text-4xl font-extrabold text-amber-500">
+                        +<span id="result-earned-pts">120</span> <span class="text-lg">pt</span>
+                    </div>
+                    <div class="flex justify-center space-x-4 pt-2 border-t border-amber-200/60 text-sm font-extrabold text-slate-600">
+                        <div>せいかい: <span id="result-correct-count" class="text-sky-600">8</span> / <span id="result-total-count">10</span></div>
+                        <div>さいこうコンボ: <span id="result-max-combo" class="text-orange-500">5</span></div>
+                    </div>
+                </div>
+
+                <div id="result-stamp-box" class="bg-rose-50 rounded-2xl p-4 border-2 border-rose-200 flex items-center justify-center space-x-4">
+                    <div id="result-stamp-icon" class="text-5xl animate-stamp">💮</div>
+                    <div class="text-left">
+                        <div class="text-xs font-extrabold text-rose-500">スタンプ帳に記録したよ！</div>
+                        <div id="result-stamp-msg" class="text-sm font-extrabold text-slate-700">きょうの花丸ゲット！</div>
+                    </div>
+                </div>
+
+                <div class="space-y-3 pt-2">
+                    <button onclick="restartSameQuiz()" class="btn-3d w-full py-3.5 bg-sky-500 hover:bg-sky-400 text-white font-extrabold text-lg rounded-2xl shadow-[0_5px_0_#0284c7]">
+                        もういちど ちょうせん！
+                    </button>
+                    <button onclick="backToHome()" class="btn-3d w-full py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-base rounded-2xl shadow-[0_4px_0_#cbd5e1]">
+                        マイページへ もどる
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ==========================================
+         各種カスタムモーダル（alert/confirm不使用）
+         ========================================== -->
+
+    <!-- 名前変更モーダル -->
+    <div id="modal-name" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center px-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-xl space-y-4 animate-pop">
+            <h3 class="text-lg font-extrabold text-slate-800 text-center">なまえを へんこう</h3>
+            <input id="input-player-name" type="text" maxlength="10" placeholder="なまえを入れてね（10文字まで）"
+                class="w-full px-4 py-3 rounded-2xl border-2 border-sky-300 focus:border-sky-500 focus:outline-none font-extrabold text-lg text-center text-slate-800">
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="closeNameModal()" class="py-3 rounded-2xl bg-slate-100 font-extrabold text-slate-600 active:scale-95">
+                    キャンセル
+                </button>
+                <button onclick="savePlayerName()" class="py-3 rounded-2xl bg-sky-500 font-extrabold text-white shadow-md active:scale-95">
+                    けってい！
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- クイズ中断確認モーダル -->
+    <div id="modal-quit" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center px-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-xl space-y-4 text-center animate-pop">
+            <div class="text-4xl">🤔</div>
+            <h3 class="text-lg font-extrabold text-slate-800">クイズを やめますか？</h3>
+            <p class="text-xs font-bold text-slate-500">とちゅうで やめると こんかいの ポイントと スタンプは もらえません。</p>
+            <div class="grid grid-cols-2 gap-3 pt-2">
+                <button onclick="closeQuitModal()" class="py-3 rounded-2xl bg-sky-500 font-extrabold text-white shadow-md active:scale-95">
+                    つづける！
+                </button>
+                <button onclick="quitQuizConfirmed()" class="py-3 rounded-2xl bg-slate-100 font-extrabold text-slate-600 active:scale-95">
+                    やめる
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- お知らせモーダル（問題0件などの優しい案内用） -->
+    <div id="modal-notice" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center px-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-xl space-y-4 text-center animate-pop">
+            <div id="notice-icon" class="text-4xl">💡</div>
+            <h3 id="notice-title" class="text-lg font-extrabold text-slate-800">お知らせ</h3>
+            <p id="notice-body" class="text-xs font-bold text-slate-600 leading-relaxed"></p>
+            <button onclick="closeNoticeModal()" class="w-full py-3 rounded-2xl bg-sky-500 font-extrabold text-white shadow-md active:scale-95">
+                わかった！
+            </button>
+        </div>
+    </div>
+
+    <!-- 正解・不正解オーバーレイ -->
+    <div id="feedback-overlay" class="pointer-events-none fixed inset-0 z-40 flex items-center justify-center hidden px-4">
+        <div id="feedback-content" class="bg-white/95 px-6 py-5 rounded-3xl shadow-2xl border-4 text-center animate-pop max-w-sm w-full">
+            <div id="feedback-icon" class="text-5xl mb-1">⭕</div>
+            <div id="feedback-text" class="text-2xl font-extrabold text-emerald-600">せいかい！</div>
+            <div id="feedback-sub" class="text-sm font-extrabold text-amber-500 mt-1">+10 pt</div>
+            <div id="feedback-explanation" class="hidden mt-3 p-3 bg-cyan-50/90 border border-cyan-200 rounded-2xl text-left text-xs font-bold text-slate-700 leading-relaxed max-h-40 overflow-y-auto"></div>
+            <button id="feedback-ok-btn" onclick="proceedAfterFeedback()" class="hidden mt-4 w-full py-3 bg-sky-500 hover:bg-sky-400 text-white font-extrabold text-base rounded-2xl shadow-[0_4px_0_#0284c7] active:translate-y-1 transition">
+                OK（つぎへ）
+            </button>
+        </div>
+    </div>
+
+    <!-- ⚙️ 設定＆ごほうびチケット交換モーダル -->
+    <div id="modal-settings" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center px-3 py-4 overflow-y-auto">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-xl space-y-4 animate-pop my-auto max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-extrabold text-slate-800">
+                    <i class="fa-solid fa-gear text-amber-500 mr-1.5"></i>設定 ＆ ごほうび
+                </h3>
+                <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center active:scale-95">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- 1. 学習する級 -->
+            <div class="bg-sky-50/80 border-2 border-sky-200 rounded-2xl p-3.5 space-y-2">
+                <label for="setting-target-level" class="block text-xs font-extrabold text-sky-800">
+                    ① 学習する英検の級
+                </label>
+                <select id="setting-target-level" class="w-full px-3 py-2.5 rounded-xl border-2 border-sky-300 bg-white text-sm font-extrabold text-slate-800 focus:border-sky-500 focus:outline-none">
+                    <option value="5級">英検5級</option>
+                    <option value="4級">英検4級</option>
+                    <option value="3級">英検3級</option>
+                    <option value="準2級">英検準2級</option>
+                    <option value="2級">英検2級</option>
+                    <option value="1級">英検1級</option>
+                    <option value="総合">英検総合（すべての級）</option>
+                </select>
+                <p class="text-[11px] font-bold text-slate-500">
+                    ※選んだ級の単語帳・文法帳・マスター率に切り替わります。
+                </p>
+            </div>
+
+            <!-- 2. 本日の出題数（5問区切り） -->
+            <div class="bg-amber-50/80 border-2 border-amber-200 rounded-2xl p-3.5 space-y-2.5">
+                <div class="text-xs font-extrabold text-amber-800">
+                    ② 本日の出題数（5問区切り）
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label for="setting-daily-words" class="block text-[11px] font-extrabold text-slate-600 mb-1">英単語の問題数</label>
+                        <select id="setting-daily-words" class="w-full px-2.5 py-2 rounded-xl border-2 border-amber-300 bg-white text-sm font-extrabold text-slate-800 focus:border-amber-500 focus:outline-none">
+                            <option value="5">5問</option>
+                            <option value="10">10問</option>
+                            <option value="15">15問</option>
+                            <option value="20">20問</option>
+                            <option value="25">25問</option>
+                            <option value="30">30問</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="setting-daily-grammar" class="block text-[11px] font-extrabold text-slate-600 mb-1">英文法の問題数</label>
+                        <select id="setting-daily-grammar" class="w-full px-2.5 py-2 rounded-xl border-2 border-amber-300 bg-white text-sm font-extrabold text-slate-800 focus:border-amber-500 focus:outline-none">
+                            <option value="0">0問（なし）</option>
+                            <option value="5">5問</option>
+                            <option value="10">10問</option>
+                            <option value="15">15問</option>
+                            <option value="20">20問</option>
+                        </select>
+                    </div>
+                </div>
+                <p class="text-[11px] font-bold text-slate-500">
+                    ※「今日の勉強」や各級の出題数に反映されます。
+                </p>
+            </div>
+
+            <!-- 3. ごほうびチケット交換＆リセット -->
+            <div class="bg-pink-50/80 border-2 border-pink-200 rounded-2xl p-3.5 space-y-3">
+                <div class="flex items-center justify-between">
+                    <div class="text-xs font-extrabold text-pink-800">
+                        ③ 🎁 ごほうびチケット交換
+                    </div>
+                    <div class="text-xs font-extrabold text-amber-600 bg-white px-2.5 py-1 rounded-full border border-amber-200 shadow-2xs">
+                        <i class="fa-solid fa-star text-amber-400 mr-1"></i><span id="ticket-shop-pts">0</span> pt
+                    </div>
+                </div>
+
+                <div id="ticket-shop-items" class="grid grid-cols-2 gap-2"></div>
+                <div id="ticket-shop-msg" class="text-[11px] font-extrabold text-center hidden"></div>
+
+                <!-- 交換済み（未消費）チケット一覧 -->
+                <div class="pt-2 border-t border-pink-200/80 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold text-pink-700">
+                            🎫 もっているチケット（<span id="ticket-owned-count">0</span>枚）
+                        </span>
+                        <span class="text-[10px] font-bold text-slate-500">買ってもらったらリセット！</span>
+                    </div>
+                    <div id="ticket-owned-list" class="space-y-1.5"></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button onclick="closeSettingsModal()" class="py-3 rounded-2xl bg-slate-100 font-extrabold text-sm text-slate-600 active:scale-95">
+                    とじる
+                </button>
+                <button onclick="saveAppSettings()" class="btn-3d py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 font-extrabold text-sm text-white shadow-[0_4px_0_#d97706]">
+                    設定を保存！
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🔑 名前＋4桁数字 引き継ぎモーダル -->
+    <div id="modal-pin" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center px-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-xl space-y-4 animate-pop max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-slate-800">
+                    <i class="fa-solid fa-key text-sky-500 mr-1"></i>名前＋4桁数字で 引き継ぎ
+                </h3>
+                <button onclick="closePinModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center active:scale-95">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- 登録セクション -->
+            <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3.5 space-y-2.5">
+                <div class="text-xs font-extrabold text-sky-800">① 今のプレイヤーに4桁の数字を登録（自動保存）</div>
+                <div class="grid grid-cols-2 gap-2">
+                    <select id="pin-register-slot" class="px-2.5 py-2 rounded-xl border-2 border-sky-200 bg-white text-xs font-extrabold text-slate-700">
+                        <option value="0">枠1（プレイヤー1）</option>
+                        <option value="1">枠2（プレイヤー2）</option>
+                    </select>
+                    <input id="pin-register-code" type="tel" inputmode="numeric" maxlength="4" placeholder="数字4桁 (例:1234)"
+                        class="px-3 py-2 rounded-xl border-2 border-sky-300 bg-white text-sm font-extrabold text-center tracking-widest">
+                </div>
+                <button onclick="registerPlayerPin()" class="w-full py-2.5 bg-sky-500 hover:bg-sky-400 text-white font-extrabold text-xs rounded-xl active:scale-95 transition">
+                    この4桁で 保存・登録する！
+                </button>
+                <div id="pin-register-msg" class="text-[11px] font-bold hidden"></div>
+            </div>
+
+            <!-- 呼び出しセクション -->
+            <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3.5 space-y-2.5">
+                <div class="text-xs font-extrabold text-emerald-800">② 名前＋4桁数字で データを呼び出す</div>
+                <div class="space-y-2">
+                    <input id="pin-load-name" type="text" maxlength="10" placeholder="登録したプレイヤー名"
+                        class="w-full px-3 py-2 rounded-xl border-2 border-emerald-200 bg-white text-sm font-extrabold">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input id="pin-load-code" type="tel" inputmode="numeric" maxlength="4" placeholder="数字4桁"
+                            class="px-3 py-2 rounded-xl border-2 border-emerald-300 bg-white text-sm font-extrabold text-center tracking-widest">
+                        <select id="pin-load-slot" class="px-2.5 py-2 rounded-xl border-2 border-emerald-200 bg-white text-xs font-extrabold text-slate-700">
+                            <option value="0">枠1に読み込む</option>
+                            <option value="1">枠2に読み込む</option>
+                        </select>
+                    </div>
+                </div>
+                <button onclick="loadPlayerByPin()" class="w-full py-2.5 bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold text-xs rounded-xl active:scale-95 transition">
+                    データを よびだす！
+                </button>
+                <div id="pin-load-msg" class="text-[11px] font-bold hidden"></div>
+            </div>
+
+            <button onclick="closePinModal()" class="w-full py-2.5 rounded-2xl bg-slate-100 font-extrabold text-sm text-slate-600 active:scale-95">
+                とじる
+            </button>
+        </div>
+    </div>
+
+    <!-- ➕ 単語追加モードモーダル（CSV一括・AIプロンプトコピー・1語追加・一覧削除） -->
+    <div id="modal-add-words" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center px-3 py-4 overflow-y-auto">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-xl space-y-3.5 animate-pop my-auto max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-slate-800">
+                    <i class="fa-solid fa-circle-plus text-emerald-500 mr-1"></i>単語追加モード
+                </h3>
+                <button onclick="closeAddWordsModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center active:scale-95">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- 追加先の級選択 -->
+            <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+                <span class="text-xs font-extrabold text-slate-600">追加先の級：</span>
+                <select id="add-word-level" onchange="updateAiPromptPreview()" class="px-2.5 py-1.5 rounded-lg border-2 border-sky-300 bg-white text-xs font-extrabold text-slate-800">
+                    <option value="5級">英検5級</option>
+                    <option value="4級">英検4級</option>
+                    <option value="3級">英検3級</option>
+                    <option value="準2級">英検準2級</option>
+                    <option value="2級">英検2級</option>
+                    <option value="1級">英検1級</option>
+                </select>
+            </div>
+
+            <!-- タブ切替 -->
+            <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
+                <button id="add-tab-csv" onclick="switchAddWordTab('csv')" class="py-1.5 rounded-lg font-extrabold text-xs bg-sky-500 text-white shadow-2xs">📋 CSV一括</button>
+                <button id="add-tab-single" onclick="switchAddWordTab('single')" class="py-1.5 rounded-lg font-extrabold text-xs text-slate-600">✏️ 1語追加</button>
+                <button id="add-tab-list" onclick="switchAddWordTab('list')" class="py-1.5 rounded-lg font-extrabold text-xs text-slate-600">📂 一覧(<span id="custom-word-count">0</span>)</button>
+            </div>
+
+            <!-- タブ1: CSV一括追加 + AIプロンプトコピー -->
+            <div id="add-panel-csv" class="space-y-3">
+                <!-- AI（Gemini等）用プロンプトコピー -->
+                <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold text-indigo-800">🤖 Gemini等に送るプロンプト</span>
+                        <button onclick="copyAiPrompt()" class="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-[11px] rounded-lg active:scale-95">
+                            <i class="fa-regular fa-copy mr-1"></i>プロンプトをコピー
+                        </button>
+                    </div>
+                    <textarea id="ai-prompt-textarea" rows="3" readonly class="w-full p-2 rounded-xl bg-white border border-indigo-200 text-[10px] font-mono text-slate-600 focus:outline-none"></textarea>
+                    <div id="ai-prompt-copy-msg" class="text-[11px] font-extrabold text-emerald-600 hidden">✅ コピーしました！Geminiに貼ってCSVを作ってもらおう</div>
+                </div>
+
+                <!-- CSV貼り付け欄 -->
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-extrabold text-slate-600">CSVデータを貼り付け</label>
+                    <textarea id="csv-import-input" rows="5" placeholder="category,word,answer,dummy1,dummy2,dummy3&#10;4級,decide,決める,選ぶ,忘れる,待つ"
+                        class="w-full p-2.5 rounded-xl border-2 border-slate-200 focus:border-sky-400 focus:outline-none text-xs font-mono"></textarea>
+                    <button onclick="importCustomCsv()" class="btn-3d w-full py-2.5 bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold text-xs rounded-xl shadow-[0_3px_0_#059669]">
+                        CSVを一括追加する！
+                    </button>
+                    <div id="csv-import-msg" class="text-[11px] font-extrabold hidden"></div>
+                </div>
+            </div>
+
+            <!-- タブ2: 1語追加 -->
+            <div id="add-panel-single" class="hidden space-y-2">
+                <input id="single-word-en" type="text" placeholder="英単語（例: decide）" class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 text-sm font-bold">
+                <input id="single-word-ja" type="text" placeholder="正解の意味（例: 決める）" class="w-full px-3 py-2 rounded-xl border-2 border-emerald-200 text-sm font-bold">
+                <div class="grid grid-cols-3 gap-1.5">
+                    <input id="single-word-d1" type="text" placeholder="ダミー1" class="px-2 py-2 rounded-xl border-2 border-slate-200 text-xs font-bold">
+                    <input id="single-word-d2" type="text" placeholder="ダミー2" class="px-2 py-2 rounded-xl border-2 border-slate-200 text-xs font-bold">
+                    <input id="single-word-d3" type="text" placeholder="ダミー3" class="px-2 py-2 rounded-xl border-2 border-slate-200 text-xs font-bold">
+                </div>
+                <button onclick="addSingleCustomWord()" class="btn-3d w-full py-2.5 bg-sky-500 hover:bg-sky-400 text-white font-extrabold text-xs rounded-xl shadow-[0_3px_0_#0284c7]">
+                    この1語を追加する！
+                </button>
+                <div id="single-add-msg" class="text-[11px] font-extrabold hidden"></div>
+            </div>
+
+            <!-- タブ3: 追加済み一覧 -->
+            <div id="add-panel-list" class="hidden space-y-2">
+                <div id="custom-words-list-container" class="max-h-56 overflow-y-auto space-y-1.5 pr-0.5"></div>
+            </div>
+
+            <button onclick="closeAddWordsModal()" class="w-full py-2.5 rounded-2xl bg-slate-100 font-extrabold text-sm text-slate-600 active:scale-95">
+                とじる
+            </button>
+        </div>
+    </div>
+
+    <!-- 音声再生用の共通Audio要素（Android・プレビュー画面用） -->
+    <audio id="tts-audio-player" preload="none" playsinline></audio>
+
+    <script>
+        // ==========================================
+        // 1. 共通CSVパーサー ＆ 問題データ（5級312語 ＋ 5級〜1級文法250問）
+        // ==========================================
+        function parseCsvLine(line) {
+            const result = [];
+            let current = '';
+            let inQuotes = false;
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (ch === '"') {
+                    inQuotes = !inQuotes;
+                } else if (ch === ',' && !inQuotes) {
+                    result.push(current.trim());
+                    current = '';
+                } else {
+                    current += ch;
+                }
+            }
+            result.push(current.trim());
+            return result;
+        }
+
+        // 1.1 英検5級 単語データ（全312語）
+        const RAW_WORD_CSV = `category,word,answer,dummy1,dummy2,dummy3
+数字・時,one,1,2,3,10
+数字・時,two,2,1,12,20
+数字・時,three,3,13,30,4
+数字・時,four,4,5,14,40
+数字・時,five,5,4,15,50
+数字・時,six,6,7,16,60
+数字・時,seven,7,6,17,70
+数字・時,eight,8,9,18,80
+数字・時,nine,9,8,19,90
+数字・時,ten,10,1,20,100
+数字・時,eleven,11,12,7,20
+数字・時,twelve,12,2,20,11
+数字・時,thirteen,13,3,30,14
+数字・時,fourteen,14,4,40,15
+数字・時,fifteen,15,5,50,16
+数字・時,sixteen,16,6,60,17
+数字・時,seventeen,17,7,70,18
+数字・時,eighteen,18,8,80,19
+数字・時,nineteen,19,9,90,11
+数字・時,twenty,20,12,2,100
+数字・時,hundred,100,1000,10,20
+数字・時,thousand,1000,100,10,20
+数字・時,Sunday,日曜日,月曜日,土曜日,水曜日
+数字・時,Monday,月曜日,日曜日,火曜日,金曜日
+数字・時,Tuesday,火曜日,木曜日,水曜日,土曜日
+数字・時,Wednesday,水曜日,木曜日,月曜日,日曜日
+数字・時,Thursday,木曜日,火曜日,水曜日,金曜日
+数字・時,Friday,金曜日,土曜日,木曜日,火曜日
+数字・時,Saturday,土曜日,日曜日,金曜日,月曜日
+数字・時,January,1月,2月,6月,7月
+数字・時,February,2月,1月,3月,12月
+数字・時,March,3月,5月,4月,8月
+数字・時,April,4月,8月,5月,3月
+数字・時,May,5月,3月,6月,4月
+数字・時,June,6月,7月,1月,5月
+数字・時,July,7月,6月,8月,9月
+数字・時,August,8月,4月,9月,10月
+数字・時,September,9月,11月,10月,12月
+数字・時,October,10月,8月,11月,9月
+数字・時,November,11月,9月,12月,10月
+数字・時,December,12月,10月,11月,2月
+数字・時,spring,春,夏,秋,冬
+数字・時,summer,夏,春,秋,冬
+数字・時,fall,秋,春,夏,冬
+数字・時,autumn,秋,春,夏,冬
+数字・時,winter,冬,春,夏,秋
+数字・時,year,年,月,週,日
+数字・時,month,月,年,週,日
+数字・時,week,週,年,月,日
+数字・時,day,日,夜,週,朝
+数字・時,morning,朝・午前,午後,夕方・晩,夜
+数字・時,afternoon,午後,朝・午前,夕方・晩,夜
+数字・時,evening,夕方・晩,朝・午前,午後,夜
+数字・時,night,夜,朝・午前,午後,日
+基本単語,mother,母親,父親,祖母,おば
+基本単語,father,父親,母親,祖父,おじ
+基本単語,mom,お母さん,お父さん,おばあちゃん,おじいちゃん
+基本単語,dad,お父さん,お母さん,おじいちゃん,おばあちゃん
+基本単語,sister,姉/妹,兄/弟,母親,おば
+基本単語,brother,兄/弟,姉/妹,父親,おじ
+基本単語,grandmother,祖母,祖父,母親,おば
+基本単語,grandfather,祖父,祖母,父親,おじ
+基本単語,grandma,おばあちゃん,おじいちゃん,お母さん,おば
+基本単語,grandpa,おじいちゃん,おばあちゃん,お父さん,おじ
+基本単語,aunt,おば,おじ,祖母,母親
+基本単語,uncle,おじ,おば,祖父,父親
+基本単語,family,家族,両親,友達,クラスメート
+基本単語,parents,両親,家族,祖父,祖母
+基本単語,home,家庭/家に/家へ,部屋,庭,学校
+基本単語,house,家,部屋,庭,店
+基本単語,garden,庭,公園,部屋,家
+基本単語,room,部屋,家,台所,教室
+基本単語,door,ドア,窓,壁,机
+基本単語,wall,壁,床,窓,ドア
+基本単語,window,窓,ドア,壁,鏡
+基本単語,chair,いす,机,テーブル,ベッド
+基本単語,table,テーブル,いす,机,ベッド
+基本単語,bed,ベッド,いす,テーブル,机
+基本単語,desk,机,いす,テーブル,ベッド
+基本単語,pencil,鉛筆,消しゴム,ペン,ノート
+基本単語,eraser,消しゴム,鉛筆,定規,ノート
+基本単語,notebook,ノート,教科書,本,辞書
+基本単語,book,本,ノート,辞書,新聞
+基本単語,textbook,教科書,ノート,辞書,本
+基本単語,dictionary,辞書,教科書,新聞,手紙
+基本単語,map,地図,絵,写真,切符
+基本単語,bag,かばん,箱,机,ポケット
+基本単語,telephone,電話,テレビ,ラジオ,コンピューター
+基本単語,TV,テレビ,ラジオ,電話,カメラ
+基本単語,radio,ラジオ,テレビ,電話,カメラ
+基本単語,newspaper,新聞,手紙,辞書,雑誌
+基本単語,camera,カメラ,テレビ,ラジオ,電話
+基本単語,computer,コンピューター,テレビ,電話,ラジオ
+基本単語,picture,写真/絵,地図,手紙,新聞
+基本単語,letter,手紙,新聞,電子メール,切符
+基本単語,ticket,切符/チケット,手紙,地図,カード
+基本単語,e-mail,電子メール,手紙,電話,インターネット
+基本単語,school,学校,教室,図書館,公園
+基本単語,classroom,教室,学校,図書館,体育館
+基本単語,student,生徒,先生,友だち,クラスメート
+基本単語,teacher,先生,生徒,医者,運転手
+基本単語,friend,友だち,クラスメート,家族,生徒
+基本単語,classmate,クラスメート,友だち,生徒,先生
+基本単語,class,授業/クラス,科目,宿題,学校
+基本単語,club,クラブ,授業,試合,趣味
+基本単語,subject,科目,授業,宿題,クラブ
+基本単語,English,英語,日本語/国語,数学,社会
+基本単語,Japanese,日本語/国語,英語,歴史,社会
+基本単語,math,数学,理科/科学,英語,歴史
+基本単語,science,理科/科学,数学,社会,美術
+基本単語,social studies,社会,歴史,理科/科学,数学
+基本単語,history,歴史,社会,英語,音楽
+基本単語,P.E.,体育,美術,音楽,数学
+基本単語,art,美術,音楽,体育,科学
+基本単語,music,音楽,美術,体育,英語
+基本単語,homework,宿題,授業,科目,教科書
+基本単語,the Internet,インターネット,コンピューター,電子メール,テレビ
+基本単語,water,水,牛乳,氷,お茶
+基本単語,milk,牛乳,水,ジュース,コーヒー
+基本単語,coffee,コーヒー,紅茶/茶,牛乳,ジュース
+基本単語,tea,紅茶/茶,コーヒー,ジュース,水
+基本単語,juice,ジュース,牛乳,コーヒー,水
+基本単語,sugar,砂糖,塩,氷,米
+基本単語,ice,氷,水,砂糖,雪
+基本単語,rice,米/ごはん,パン,肉,麺
+基本単語,bread,パン,米/ごはん,ケーキ,クッキー
+基本単語,sandwich,サンドイッチ,ハンバーガー,パン,パイ
+基本単語,hamburger,ハンバーガー,サンドイッチ,ケーキ,ピザ
+基本単語,soup,スープ,サラダ,ジュース,水
+基本単語,salad,サラダ,スープ,野菜,果物
+基本単語,tomato,トマト,りんご,オレンジ,ぶどう
+基本単語,fruit,果物,野菜,肉,魚
+基本単語,orange,オレンジ,りんご,ぶどう,トマト
+基本単語,grape,ぶどう,オレンジ,りんご,トマト
+基本単語,apple,りんご,オレンジ,ぶどう,トマト
+基本単語,meat,肉,魚,卵,パン
+基本単語,fish,魚,肉,卵,果物
+基本単語,egg,たまご,肉,魚,パン
+基本単語,breakfast,朝食,昼食,夕食,料理
+基本単語,lunch,昼食,朝食,夕食,弁当
+基本単語,dinner,夕食,朝食,昼食,料理
+基本単語,cake,ケーキ,パイ,クッキー,パン
+基本単語,pie,パイ,ケーキ,クッキー,パン
+基本単語,cookie,クッキー,ケーキ,パイ,パン
+基本単語,restaurant,レストラン,台所/キッチン,店,図書館
+基本単語,kitchen,台所/キッチン,レストラン,部屋,庭
+基本単語,car,車,バス,電車,自転車
+基本単語,bus,バス,車,電車,飛行機
+基本単語,train,電車,バス,車,飛行機
+基本単語,plane,飛行機,電車,船,車
+基本単語,bike,自転車,車,バス,電車
+基本単語,park,公園,庭,駅,動物園
+基本単語,station,駅,空港,バス停,通り
+基本単語,airport,空港,駅,港,郵便局
+基本単語,street,通り,駅,公園,橋
+基本単語,shop,店,本屋/書店,病院,図書館
+基本単語,store,店,病院,郵便局,美術館
+基本単語,bookstore,本屋/書店,図書館,郵便局,店
+基本単語,library,図書館,本屋/書店,美術館,学校
+基本単語,hospital,病院,郵便局,銀行,駅
+基本単語,post office,郵便局,病院,駅,空港
+基本単語,museum,美術館,図書館,劇場/映画館,動物園
+基本単語,theater,劇場/映画館,美術館,図書館,動物園
+基本単語,zoo,動物園,公園,美術館,海
+基本単語,river,川,湖,海,山
+基本単語,lake,湖,川,海,池
+基本単語,sea,海,川,湖,空
+基本単語,beach,海辺/浜,海,川,山
+基本単語,mountain,山,川,海,森
+基本単語,flower,花,木,草,山
+基本単語,tree,木,花,山,川
+基本単語,animal,動物,鳥,魚,花
+基本単語,pilot,パイロット,運転手,医者,歌手
+基本単語,doctor,医者,看護師,先生,パイロット
+基本単語,driver,運転手,パイロット,歌手,選手
+基本単語,baseball player,野球の選手,歌手,運転手,医者
+基本単語,singer,歌手,野球の選手,パイロット,先生
+基本単語,hobby,趣味,仕事,勉強,試合
+基本単語,sport,スポーツ,音楽,試合,趣味
+基本単語,soccer,サッカー,野球,テニス,バスケットボール
+基本単語,tennis,テニス,サッカー,野球,バスケットボール
+基本単語,baseball,野球,サッカー,テニス,バスケットボール
+基本単語,basketball,バスケットボール,サッカー,野球,テニス
+基本単語,game,試合,趣味,練習,コンサート
+基本単語,music,音楽,美術,スポーツ,映画
+基本単語,guitar,ギター,ピアノ,バイオリン,フルート
+基本単語,piano,ピアノ,ギター,バイオリン,ドラム
+基本単語,violin,バイオリン,ギター,ピアノ,フルート
+基本単語,flute,フルート,バイオリン,ギター,ドラム
+基本単語,concert,コンサート,試合,映画,授業
+基本単語,drum,ドラム,ピアノ,ギター,フルート
+基本単語,weather,天気,季節,風,空
+基本単語,fine,天気のよい,雨降りの,雪の降る,風の強い
+基本単語,sunny,天気のよい,雨降りの,雪の降る,涼しい
+基本単語,rain,雨/雨が降る,雪/雪が降る,風,天気
+基本単語,rainy,雨降りの,雪の降る,天気のよい,風の強い
+基本単語,snow,雪/雪が降る,雨/雨が降る,風,氷
+基本単語,snowy,雪の降る,雨降りの,天気のよい,風の強い
+基本単語,wind,風,雨,雪,雲
+基本単語,windy,風の強い,雨降りの,雪の降る,天気のよい
+基本単語,cold,寒い,暑い,涼しい,暖かい
+基本単語,cool,涼しい,暖かい,寒い,暑い
+基本単語,hot,暑い,寒い,涼しい,暖かい
+基本単語,warm,暖かい,涼しい,寒い,暑い
+基本単語,good,よい/おいしい,悪い/まずい,新しい,古い
+基本単語,bad,悪い/まずい,よい/おいしい,新しい,古い
+基本単語,new,新しい,古い/年取った,大きい,小さい
+基本単語,old,古い/年取った,新しい,長い,短い
+基本単語,long,長い,短い,大きい,小さい
+基本単語,tall,背が高い,背が低い,大きい,小さい
+基本単語,short,短い/背が低い,長い,背が高い,大きい
+基本単語,large,大きい,小さい,長い,短い
+基本単語,big,大きい,小さい,新しい,古い
+基本単語,small,小さい,大きい,長い,高い
+重要熟語,on,〜の上に/〜に接して,〜の中に,〜の下に,〜の近くに
+重要熟語,in,〜の中に,〜の上に,〜の下に,〜のそばに
+重要熟語,near,〜の近くに,〜の間に,〜の中に,〜の下に
+重要熟語,by,〜のそばに,〜の中に,〜の上に,〜の前に
+重要熟語,between,〜の間に,〜の中に,〜の近くに,〜の上に
+重要熟語,under,〜の下に,〜の上に,〜の中に,〜の近くに
+重要熟語,into,〜の中へ,〜の上に,〜の下に,〜の前に
+重要熟語,over there,向こうに,家に,〜の前に,〜の間に
+重要熟語,in front of,〜の前に,〜の近くに,〜のそばに,〜の間に
+重要熟語,at home,家に,向こうに,学校で,放課後
+一般動詞,begin,始まる/始める,終わる,止まる/止める,作る
+一般動詞,brush,みがく/とかす,洗う,掃除する,使う
+一般動詞,buy,買う,売る,あげる/与える,手に入れる
+一般動詞,clean,掃除する/きれいにする,洗う,料理する,作る
+一般動詞,close,閉める,開ける/開く,止まる/止める,座る
+一般動詞,come,来る,行く,走る,歩く
+一般動詞,cook,料理する/作る,食べる,飲む,洗う
+一般動詞,do,する/行う,作る,使う,働く
+一般動詞,drink,飲む,食べる,料理する,洗う
+一般動詞,eat,食べる,飲む,料理する,買う
+一般動詞,enjoy,楽しむ,好きだ/好む,愛する,笑う
+一般動詞,get,手に入れる,あげる/与える,買う,持つ
+一般動詞,give,あげる/与える,手に入れる,買う,使う
+一般動詞,go,行く,来る,走る,歩く
+一般動詞,have,持っている/食べる,手に入れる,使う,必要とする
+一般動詞,help,手伝う/助ける,教える,学ぶ,働く
+一般動詞,learn,学ぶ,教える,勉強する,読む
+一般動詞,like,好きだ/好む,愛する,ほしい,楽しむ
+一般動詞,listen,聞く,話す,見る,読む
+一般動詞,live,住む/生きる,行く,来る,働く
+一般動詞,look,見る,聞く,読む,書く
+一般動詞,love,愛する/が大好きである,好きだ/好む,楽しむ,ほしい
+一般動詞,make,作る,使う,書く,掃除する
+一般動詞,meet,会う,話す,来る,行く
+一般動詞,need,必要とする,ほしい,持っている,使う
+一般動詞,open,開ける/開く,閉める,始まる/始める,立つ
+一般動詞,practice,練習する,勉強する,遊ぶ,使う
+一般動詞,read,読む,書く,見る,聞く
+一般動詞,play,する/弾く/遊ぶ,練習する,歌う,走る
+一般動詞,run,走る,歩く,泳ぐ,行く
+一般動詞,see,見る/会う,聞く,話す,読む
+一般動詞,sit,座る,立つ,眠る,歩く
+一般動詞,sleep,眠る,起きる,座る,休む
+一般動詞,sing,歌う,話す,聞く,弾く
+一般動詞,stand,立つ,座る,歩く,走る
+一般動詞,start,始まる/始める,止まる/止める,開ける/開く,行く
+一般動詞,stop,止まる/止める,始まる/始める,走る,歩く
+一般動詞,study,勉強する,学ぶ,練習する,読む
+一般動詞,speak,話す,聞く,歌う,読む
+一般動詞,talk,話す,聞く,言う,読む
+一般動詞,think,考える/思う,知る,学ぶ,見る
+一般動詞,swim,泳ぐ,走る,歩く,遊ぶ
+一般動詞,walk,歩く,走る,泳ぐ,立つ
+一般動詞,want,ほしい,必要とする,好きだ/好む,持っている
+一般動詞,use,使う,作る,買う,洗う
+一般動詞,wash,洗う,掃除する,みがく,料理する
+一般動詞,watch,見る,聞く,読む,作る
+一般動詞,work,働く,勉強する,遊ぶ,休む
+一般動詞,write,書く,読む,見る,話す
+会話表現,Hi.,こんにちは。,さようなら。,おはようございます。,こんばんは。
+会話表現,Hello.,こんにちは。,さようなら。,はじめまして。,ありがとう。
+会話表現,Good morning.,おはようございます。,こんにちは。,こんばんは。,おやすみなさい。
+会話表現,Good afternoon.,こんにちは。,おはようございます。,こんばんは。,さようなら。
+会話表現,Good evening.,こんばんは。,おはようございます。,こんにちは。,おやすみなさい。
+会話表現,Bye.,さようなら。,こんにちは。,ありがとう。,ごめんなさい。
+会話表現,Good-bye.,さようなら。,こんにちは。,おはようございます。,おやすみなさい。
+会話表現,See you.,またね。,はじめまして。,ありがとう。,どういたしまして。
+会話表現,See you later.,また後でね。,また明日ね。,おやすみなさい。,よい1日を。
+会話表現,See you tomorrow.,また明日ね。,また後でね。,よい週末を。,さようなら。
+会話表現,Good night.,おやすみなさい。,こんばんは。,おはようございます。,また明日ね。
+会話表現,Have a nice day.,よい1日を。,よい週末を。,また明日ね。,おやすみなさい。
+会話表現,Have a nice weekend.,よい週末を。,よい1日を。,また後でね。,こんにちは。
+会話表現,How are you?,調子はどうですか。,あなたはどうですか。,お名前は何ですか。,どこに住んでいますか。
+会話表現,I'm fine thank you.,元気です、ありがとう。,どういたしまして。,大丈夫です。,私もです。
+会話表現,And you?,あなたはどうですか。,調子はどうですか。,私は〜です。,はじめまして。
+会話表現,How about you?,あなたはどうですか。,調子はどうですか。,これは何ですか。,それはいいですね。
+会話表現,This is ~.,こちらは〜です。,私は〜です。,私の名前は〜です。,〜をどうぞ。
+会話表現,I'm ~.,私は〜です。,こちらは〜です。,私の名前は〜です。,私もです。
+会話表現,My name is ~.,私の名前は〜です。,こちらは〜です。,はじめまして。,私は〜です。
+会話表現,Nice to meet you.,はじめまして。,さようなら。,ありがとう。,どういたしまして。
+会話表現,Thank you.,ありがとう。,ごめんなさい。,どういたしまして。,大丈夫です。
+会話表現,Thanks.,ありがとう。,ごめんなさい。,どういたしまして。,こんにちは。
+会話表現,You're welcome.,どういたしまして。,ありがとう。,大丈夫です。,ごめんなさい。
+会話表現,I'm sorry.,ごめんなさい。,ありがとう。,どういたしまして。,大丈夫です。
+会話表現,That's OK.,大丈夫です。,ごめんなさい。,それはいいですね。,どういたしまして。
+会話表現,That's all right.,大丈夫です。,ごめんなさい。,それはいいですね。,ありがとう。
+会話表現,Here's ~.,〜をどうぞ。,こちらは〜です。,私は〜です。,ありがとう。
+会話表現,Here you are.,はい、どうぞ。,どういたしまして。,はじめまして。,ありがとう。
+会話表現,That's great.,それはいいですね。,大丈夫です。,私もです。,ごめんなさい。
+会話表現,That's good.,それはいいですね。,大丈夫です。,私もです。,ありがとう。
+会話表現,That's nice.,それはいいですね。,大丈夫です。,私もです。,はじめまして。
+会話表現,Good idea.,それはいいですね。,大丈夫です。,ありがとう。,どういたしまして。
+会話表現,Me too.,私もです。,あなたはどうですか。,どういたしまして。,大丈夫です。
+重要熟語,a cup of,1杯の〜,少しの〜,たくさんの〜,1切れの〜
+重要熟語,a glass of,1杯の〜,少しの〜,たくさんの〜,1枚の〜
+重要熟語,a little,少しの〜,たくさんの〜,1杯の〜,あまり〜ない
+重要熟語,a lot of,たくさんの〜,少しの〜,1杯の〜,1切れの〜
+重要熟語,a piece of,1切れ/1枚の〜,1杯の〜,たくさんの〜,少しの〜
+重要熟語,after school,放課後,家に,学校で,今すぐに
+重要熟語,at school,学校で/学校に,家に/家に,放課後,電話で
+重要熟語,call back,電話をかけ直す,電話で,入る,立ち上がる
+重要熟語,come in,入る,立ち上がる,座る,寝る
+重要熟語,come on,さあ,今すぐに,こちらへ,向こうに
+重要熟語,for breakfast,朝食に,昼食に,夕食に,放課後
+重要熟語,for lunch,昼食に,朝食に,夕食に,放課後
+重要熟語,for dinner,夕食に,朝食に,昼食に,放課後
+重要熟語,get up,起きる,寝る,座る,立ち上がる
+重要熟語,go to bed,寝る,起きる,座る,入る
+重要熟語,go ~ing,〜しに行く,〜を見る,〜を聞く,〜がとても好きだ
+重要熟語,How about ~?,〜はどうですか。,〜の時間です。,〜歳で,〜ですか。
+重要熟語,It's time for ~.,〜の時間です。,〜はどうですか。,〜しに行く,〜がとても好きだ
+重要熟語,like ~ very much,〜がとても好きだ,あまり〜ない,〜を見る,〜を聞く
+重要熟語,listen to,〜を聞く,〜を見る,〜しに行く,電話で
+重要熟語,look at,〜を見る,〜を聞く,〜しに行く,〜がとても好きだ
+重要熟語,not very,あまり〜ない,〜がとても好きだ,少しの〜,たくさんの〜
+重要熟語,on TV,テレビで,電話で,学校で,家に
+重要熟語,on the phone,電話で,テレビで,学校で,家に
+重要熟語,right now,今すぐに,放課後,〜の時間です。,〜歳で
+重要熟語,sit down,座る,立ち上がる,起きる,寝る
+重要熟語,stand up,立ち上がる,座る,起きる,入る
+重要熟語,years old,〜歳で,〜の時間です。,今すぐに,放課後
+重要熟語,this way,こちらへ/こちらで/こちらに,向こうに/向こうで,〜の前に,〜の間に
+重要熟語,What about ~?,〜はどうですか。,〜の時間です。,〜歳で,〜しに行く`;
+
+        const BASE_WORD_DATA = RAW_WORD_CSV.trim().split('\n').slice(1).filter(l => l.trim()).map((line, index) => {
+            const cols = parseCsvLine(line);
+            const [genre, en, ja, dummy1, dummy2, dummy3] = cols;
+            return {
+                id: `w${String(index + 1).padStart(3, '0')}`,
+                level: '5級',
+                genre: genre || '基本単語',
+                en: en || '',
+                ja: ja || '',
+                dummy: [dummy1 || '', dummy2 || '', dummy3 || '']
+            };
+        });
+
+        // カスタム単語管理
+        const CUSTOM_WORDS_KEY = 'eiken_custom_words_v1';
+        let customWords = loadCustomWords();
+
+        function loadCustomWords() {
+            try {
+                const raw = localStorage.getItem(CUSTOM_WORDS_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) return parsed;
+                }
+            } catch (e) {
+                console.warn('カスタム単語読み込みエラー:', e);
+            }
+            return [];
+        }
+
+        function saveCustomWords() {
+            try {
+                localStorage.setItem(CUSTOM_WORDS_KEY, JSON.stringify(customWords));
+            } catch (e) {
+                console.warn('カスタム単語保存エラー:', e);
+            }
+        }
+
+        function getAllWords() {
+            return [...BASE_WORD_DATA, ...customWords];
+        }
+
+        function getWordsByLevel(level) {
+            const all = getAllWords();
+            if (level === '総合') return all;
+            return all.filter(w => w.level === level);
+        }
+
+        // 1.2 英文法データ（5級100問 ＋ 4級・3級・準2級・2級・1級 各30問＝計250問）
+        const RAW_GRAMMAR_CSV_5 = `Category,word,answer,dummy1,dummy2,dummy3,explanation
+英文法,I (   ) a student. / 私は生徒です。,am,is,are,be,主語が「I（私）」のときのbe動詞は「am」を使います。
+英文法,You (   ) my good friend. / あなたは私のよい友達です。,are,is,am,be,主語が「You（あなた）」のときのbe動詞は「are」を使います。
+英文法,He (   ) from Tokyo. / 彼は東京出身です。,is,am,are,do,主語が「He（彼）」のように1人の人（IとYou以外）のときは「is」を使います。
+英文法,She (   ) a junior high school student. / 彼女は中学生です。,is,are,am,does,主語が「She（彼女）」のように1人の人のときは「is」を使います。
+英文法,This (   ) my favorite book. / これは私のお気に入りの本です。,is,are,am,have,主語が「This（これ）」のように1つのもののときは「is」を使います。
+英文法,We (   ) in the classroom now. / 私たちは今教室にいます。,are,is,am,do,主語が「We（私たち）」のように複数のときは「are」を使います。
+英文法,They (   ) very kind to me. / 彼らは私にとても親切です。,are,is,am,does,主語が「They（彼ら）」のように複数のときは「are」を使います。
+英文法,My father (   ) a doctor. / 私の父は医者です。,is,are,am,do,「My father（私の父）」は1人の男性（＝He）なので「is」を使います。
+英文法,Ken and Yumi (   ) good tennis players. / ケンとユミは上手なテニス選手です。,are,is,am,does,「Ken and Yumi（ケンとユミ）」は2人（複数）なので「are」を使います。
+英文法,The dogs (   ) under the table. / その犬たちはテーブルの下にいます。,are,is,am,do,「The dogs」とsがついて複数になっているので「are」を使います。
+英文法,I (   ) not hungry now. / 私は今おなかがすいていません。,am,do,are,is,「〜ではない」と打ち消すときは、be動詞「am」の後ろに「not」をつけます。
+英文法,He (   ) not at home today. / 彼は今日家にいません。,is,does,are,am,「〜にいない」と打ち消すときは、be動詞「is」の後ろに「not」をつけます。
+英文法,You (   ) not late for school. / あなたは学校に遅れていません。,are,do,is,am,主語が「You」の否定文なので、be動詞「are」の後ろに「not」をつけます。
+英文法,(   ) you from Canada? / あなたはカナダ出身ですか。,Are,Do,Is,Does,「あなたは〜ですか」と聞くときは、be動詞の「Are」を文の先頭に出します。
+英文法,(   ) she your English teacher? / 彼女はあなたの英語の先生ですか。,Is,Does,Are,Do,「彼女は〜ですか」と聞くときは、be動詞の「Is」を文の先頭に出します。
+英文法,(   ) those your notebooks? / あれらはあなたのノートですか。,Are,Is,Do,Does,「those（あれら）」は複数なので、be動詞の「Are」を文の先頭に出します。
+英文法,I (   ) baseball every Sunday. / 私は毎週日曜日に野球をします。,play,plays,playing,to play,主語が「I」のときは、動詞にsをつけずそのままの形（play）を使います。
+英文法,You (   ) English very well. / あなたはとても上手に英語を話します。,speak,speaks,speaking,to speak,主語が「You」のときは、動詞にsをつけずそのままの形（speak）を使います。
+英文法,We (   ) lunch at twelve. / 私たちは12時に昼食を食べます。,eat,eats,eating,to eat,主語が「We（私たち）」のように複数のときは、動詞にsをつけません。
+英文法,They (   ) to school by bike. / 彼らは自転車で学校に行きます。,go,goes,going,to go,主語が「They（彼ら）」のように複数のときは、動詞にsをつけません。
+英文法,Ken (   ) soccer after school. / ケンは放課後サッカーをします。,plays,play,playing,is play,主語が「I・You以外の1人（Ken）」で現在の話なので、動詞にsをつけます（三単現のs）。
+英文法,My sister (   ) the piano every day. / 私の姉は毎日ピアノを弾きます。,plays,play,playing,is play,主語が「My sister（1人の女性）」なので、動詞にsをつけて「plays」にします。
+英文法,Tom (   ) two brothers. / トムには2人の兄弟がいます。,has,have,having,is have,主語が「Tom（1人の男性）」のとき、「have」は「has」に変化します。
+英文法,She (   ) math very much. / 彼女は数学がとても好きです。,likes,like,liking,is like,主語が「She（彼女）」のときは、動詞にsをつけて「likes」にします。
+英文法,He (   ) TV after dinner. / 彼は夕食後にテレビを見ます。,watches,watch,watching,is watch,主語が「He（彼）」で、語尾がchで終わる動詞には「es」をつけて「watches」にします。
+英文法,My mother (   ) breakfast at six. / 私の母は6時に朝食を作ります。,cooks,cook,cooking,is cook,主語が「My mother（1人の女性）」なので、動詞にsをつけて「cooks」にします。
+英文法,Bob (   ) in Osaka. / ボブは大阪に住んでいます。,lives,live,living,is live,主語が「Bob（1人の男性）」なので、動詞にsをつけて「lives」にします。
+英文法,The train (   ) at eight o'clock. / その電車は8時に出発します。,starts,start,starting,is start,主語が「The train（1つのもの）」なので、動詞にsをつけて「starts」にします。
+英文法,I (   ) not like natto. / 私は納豆が好きではありません。,do,am,does,is,一般動詞（like）の否定文で主語が「I」のときは、動詞の前に「do not」を入れます。
+英文法,We (   ) not have a car. / 私たちは車を持っていません。,do,are,does,is,一般動詞（have）の否定文で主語が「We」のときは、「do not」を入れます。
+英文法,She (   ) not play tennis. / 彼女はテニスをしません。,does,do,is,are,主語が「She（彼女）」の否定文では「does not」を使い、後ろの動詞（play）のsはとります。
+英文法,He (   ) not know my name. / 彼は私の名前を知りません。,does,do,is,are,主語が「He（彼）」の否定文では「does not」を使い、後ろの動詞は元の形（know）にします。
+英文法,Ken (   ) not have a sister. / ケンには姉妹がいません。,does,do,is,has,主語が「Ken（1人の男性）」の否定文では「does not」を使い、後ろは元の形の「have」にします。
+英文法,(   ) you like music? / あなたは音楽が好きですか。,Do,Are,Does,Is,一般動詞（like）を使った質問で主語が「you」のときは、文頭に「Do」をおきます。
+英文法,(   ) they live in Kyoto? / 彼らは京都に住んでいますか。,Do,Are,Does,Is,一般動詞（live）を使った質問で主語が「they」のときは、文頭に「Do」をおきます。
+英文法,(   ) he play the guitar? / 彼はギターを弾きますか。,Does,Do,Is,Are,主語が「he（彼）」の質問では文頭に「Does」をおき、後ろの動詞（play）のsはとります。
+英文法,(   ) your brother study English? / あなたのお兄さんは英語を勉強しますか。,Does,Do,Is,Are,「your brother（1人の男性）」が主語の質問では、文頭に「Does」をおきます。
+英文法,Does Mary (   ) a dog? / メアリーは犬を飼っていますか。,have,has,having,had,文頭に「Does」があるときは、後ろの動詞は元の形（原形）の「have」に戻ります。
+英文法,Does your father (   ) to work by train? / あなたのお父さんは電車で仕事に行きますか。,go,goes,going,went,文頭に「Does」があるので、後ろの動詞はsやesをつけない元の形（go）になります。
+英文法,I (   ) swim very fast. / 私はとても速く泳ぐことができます。,can,am,do,have,「〜することができる」という意味を表すときは、動詞の前に「can」を入れます。
+英文法,She can (   ) Japanese well. / 彼女は上手に日本語を話すことができます。,speak,speaks,speaking,to speak,「can（〜できる）」の後ろの動詞は、主語がSheでもsをつけず元の形（speak）にします。
+英文法,Can you (   ) a bike? / あなたは自転車に乗ることができますか。,ride,rides,riding,to ride,「Can」を使った質問でも、後ろの動詞は元の形（ride）を使います。
+英文法,He (   ) play baseball well. / 彼は上手に野球をすることができません。,cannot,is not,does not,do not,「〜することができない」と打ち消すときは「cannot（can't）」を使います。
+英文法,(   ) I use your pen? / あなたのペンを使ってもいいですか。,Can,Am,Do,Does,「〜してもいいですか」と許可を求めるときは「Can I 〜?」の形を使います。
+英文法,I am (   ) a book now. / 私は今本を読んでいます。,reading,read,reads,to read,「今〜しているところです」という現在進行形は「be動詞 ＋ 動詞のing形」で作ります。
+英文法,She is (   ) dinner in the kitchen. / 彼女は台所で夕食を作っています。,making,make,makes,made,「make」のようにeで終わる動詞をing形にするときは、eをとって「making」にします。
+英文法,They are (   ) in the park. / 彼らは公園で走っています。,running,run,runs,ran,「run」をing形にするときは、最後のnを重ねて「running」にします。
+英文法,He is (   ) to music in his room. / 彼は自分の部屋で音楽を聴いています。,listening,listen,listens,listened,「is（be動詞）」があるので、後ろに「listening」を続けて「聴いているところです」にします。
+英文法,We (   ) studying English now. / 私たちは今英語を勉強しています。,are,do,is,am,「studying（ing形）」とセットで現在進行形を作るには、主語「We」に合うbe動詞「are」を入れます。
+英文法,What are you (   ) now? / あなたは今何をしているのですか。,doing,do,does,did,「are」とセットで「今何をしているのですか」と聞くので、ing形の「doing」を入れます。
+英文法,(   ) the door please. / ドアを閉めてください。,Close,Closes,Closing,To close,「〜しなさい／〜してください」という命令文は、動詞の元の形（Close）で文を始めます。
+英文法,(   ) quiet in the library. / 図書館では静かにしなさい。,Be,Is,Are,Do,「quiet（静かな）」のような状態を表す言葉で命令文を作るときは、先頭に「Be」をおきます。
+英文法,(   ) run in the classroom. / 教室で走ってはいけません。,Don't,Doesn't,Not,Aren't,「〜してはいけません」と禁止する命令文は、文頭に「Don't」をおきます。
+英文法,(   ) play soccer together. / 一緒にサッカーをしましょう。,Let's,Let,Do,Are,「一緒に〜しましょう」と誘うときは、「Let's ＋ 動詞の元の形」を使います。
+英文法,(   ) is that girl? — She is my sister. / あの少女は誰ですか。— 私の妹です。,Who,What,Where,When,答えが「私の妹です」と人を表しているので、「誰」と聞く「Who」を使います。
+英文法,(   ) is this? — It is a dictionary. / これは何ですか。— 辞書です。,What,Who,Where,How,答えが「辞書です」とモノを表しているので、「何」と聞く「What」を使います。
+英文法,(   ) do you live? — I live in Kobe. / あなたはどこに住んでいますか。— 神戸に住んでいます。,Where,What,When,Who,答えが「神戸に」と場所を表しているので、「どこ」と聞く「Where」を使います。
+英文法,(   ) is your birthday? — It is May 5th. / あなたの誕生日はいつですか。— 5月5日です。,When,Where,What,Who,答えが「5月5日」と時を表しているので、「いつ」と聞く「When」を使います。
+英文法,(   ) old are you? — I am twelve. / あなたは何歳ですか。— 12歳です。,How,What,Who,When,年齢をたずねるときは「How old 〜?」という決まった形を使います。
+英文法,(   ) many books do you have? — I have ten. / あなたは何冊の本を持っていますか。— 10冊持っています。,How,What,Which,Who,数をたずねるときは「How many ＋ 複数形〜?」という決まった形を使います。
+英文法,(   ) time is it now? — It is seven thirty. / 今何時ですか。— 7時30分です。,What,When,How,Which,時刻をたずねるときは「What time 〜?」という決まった形を使います。
+英文法,(   ) bike is this? — It is Ken's. / これは誰の自転車ですか。— ケンのです。,Whose,Who,What,Which,「誰の〜」と持ち主を聞くときは「Whose」を使います。
+英文法,(   ) do you like better dogs or cats? / 犬と猫のどちらがより好きですか。,Which,What,Who,Where,2つのものを比べて「どちらが〜」と聞くときは「Which」を使います。
+英文法,(   ) do you go to school? — By bus. / どうやって学校に行きますか。— バスで行きます。,How,What,Where,When,手段や方法をたずねるときは「どのように・どうやって」を表す「How」を使います。
+英文法,This is my friend. (   ) name is Bob. / こちらは私の友達です。彼の名前はボブです。,His,He,Him,She,後ろの「name（名前）」につながって「彼の名前」となるので、「His（彼の）」を使います。
+英文法,I have a sister. (   ) is ten years old. / 私には妹がいます。彼女は10歳です。,She,Her,Hers,He,「〜は（主語）」の位置に入り「彼女は」という意味になるので、「She」を使います。
+英文法,Look at (   ). / 彼女を見てください。,her,she,hers,he,「at」のような前置詞の後ろに「彼女を」とおくときは、「her」の形を使います。
+英文法,I know (   ) very well. / 私は彼をとてもよく知っています。,him,he,his,they,動詞「know（知っている）」の後ろに「彼を」とおくときは、「him」の形を使います。
+英文法,This bag is (   ). / このかばんは私のものです。,mine,my,me,I,「私のもの」と1語で言い表すときは「mine」を使います（「my」は後ろに名詞が必要）。
+英文法,Is this notebook (   )? / このノートはあなたのものですか。,yours,your,you,he,「あなたのもの」と1語で言い表すときは「yours」を使います。
+英文法,We like (   ) very much. / 私たちは彼らがとても好きです。,them,they,their,theirs,動詞「like（好きだ）」の後ろに「彼らを」とおくときは、「them」の形を使います。
+英文法,(   ) is a good teacher. / 彼はよい先生です。,He,His,Him,Her,「〜は（主語）」の位置に入り「彼は」という意味になるので、「He」を使います。
+英文法,I have (   ) apple in my bag. / 私はかばんの中にりんごを1つ持っています。,an,a,two,many,後ろの「apple」が母音（ア・イ・ウ・エ・オの音）で始まる1つのものなので、「an」を使います。
+英文法,She is (   ) good singer. / 彼女は上手な歌手です。,a,an,the,two,「1人の上手な歌手」を表すとき、後ろの「good」が子音で始まるので「a」を使います。
+英文法,Look at (   ) moon. / 月を見てください。,the,a,an,this,太陽や月など、世界に1つしかないものの前には「the」をつけます。
+英文法,I have three (   ). / 私はペンを3本持っています。,pens,pen,a pen,an pen,「three（3本）」と2つ以上あるので、名詞の後ろにsをつけて複数形の「pens」にします。
+英文法,There are many (   ) in the park. / 公園にはたくさんの子供たちがいます。,children,child,childs,a child,「child（子供）」の複数形はsをつけるのではなく「children」という特別な形になります。
+英文法,I want (   ) water. / 私は水が少しほしいです。,some,any,a,an,普通の文（肯定文）で「少しの・いくらかの」を表すときは「some」を使います。
+英文法,Do you have (   ) brothers? / あなたには兄弟がいますか。,any,some,a,an,疑問文で「いくらかの・何人かの」と聞くときは、someではなく「any」を使います。
+英文法,I don't have (   ) money today. / 私は今日お金をまったく持っていません。,any,some,a,many,否定文で「少しも〜ない」と言うときは、someではなく「any」を使います。
+英文法,(   ) is my pencil. / これは私の鉛筆です。,This,These,Those,They,動詞が「is」で単数なので、近くにある1つのものを指す「This（これは）」を使います。
+英文法,(   ) are my shoes. / これらは私の靴です。,These,This,That,It,動詞が「are」で複数なので、近くにある複数のものを指す「These（これらは）」を使います。
+英文法,(   ) are big trees. / あれらは大きな木です。,Those,That,This,It,動詞が「are」で複数なので、遠くにある複数のものを指す「Those（あれらは）」を使います。
+英文法,I get up (   ) six every morning. / 私は毎朝6時に起きます。,at,in,on,to,「6時に」のように具体的な時刻の前には前置詞の「at」を使います。
+英文法,We don't go to school (   ) Sunday. / 私たちは日曜日に学校へ行きません。,on,at,in,for,「日曜日に」のように曜日の前には前置詞の「on」を使います。
+英文法,My birthday is (   ) August. / 私の誕生日は8月です。,in,on,at,under,「8月に」のように月や季節・年の前には前置詞の「in」を使います。
+英文法,The cat is (   ) the box. / その猫は箱の中にいます。,in,at,to,for,「〜の中に」という場所を表すときは前置詞の「in」を使います。
+英文法,Your bag is (   ) the desk. / あなたのかばんは机の上にあります。,on,in,at,to,机の面に接して「〜の上に」ある状態を表すときは「on」を使います。
+英文法,I go to the library (   ) school. / 私は放課後図書館に行きます。,after,in,on,under,「after school」で「放課後（学校のあとに）」という決まった熟語になります。
+英文法,He goes to work (   ) car. / 彼は車で仕事に行きます。,by,on,in,at,「by car（車で）」「by bus（バスで）」のように交通手段を表すときは「by」を使います。
+英文法,I like to listen (   ) music. / 私は音楽を聴くことが好きです。,to,at,in,on,「listen to 〜」で「〜を聴く」という決まった熟語になります。
+英文法,Please look (   ) the blackboard. / 黒板を見てください。,at,to,in,for,「look at 〜」で「〜を見る」という決まった熟語になります。
+英文法,It is time (   ) lunch. / 昼食の時間です。,for,to,at,in,「It is time for 〜」で「〜の時間です」という決まった表現になります。
+英文法,I go (   ) on Sundays. / 私は日曜日に買い物に行きます。,shopping,shop,shops,to shop,「go ＋ 動詞のing形」で「〜しに行く」を表し、「go shopping」で「買い物に行く」になります。
+英文法,She is good (   ) swimming. / 彼女は泳ぐことが得意です。,at,in,on,for,「be good at 〜」で「〜が得意だ・上手だ」という決まった熟語になります。
+英文法,I want (   ) be a pilot. / 私はパイロットになりたいです。,to,for,at,in,「want to ＋ 動詞の元の形」で「〜したい」という意味になります。
+英文法,Let's go (   ) the park. / 公園に行きましょう。,to,at,in,on,「go to 〜」で「〜へ行く」という方向を表します。
+英文法,He is from Australia (   ) I am from Japan. / 彼はオーストラリア出身で私は日本出身です。,and,but,or,so,2つの文を自然につないで「〜で、そして」とするときは「and」を使います。
+英文法,I like apples (   ) I don't like oranges. / 私はりんごが好きですがオレンジは好きではありません。,but,and,or,so,「好き」と「好きではない」という反対の内容をつなぐときは「しかし・〜だが」の「but」を使います。
+英文法,Is your bag new (   ) old? / あなたのかばんは新しいですかそれとも古いですか。,or,and,but,so,「新しいですか、それとも古いですか」とどちらかを選ぶときは「or」を使います。`;
+
+        // 4級〜1級 英文法データ（各30問・全問解説付き）
+        const RAW_GRAMMAR_CSV_UPPER = `Level,word,answer,dummy1,dummy2,dummy3,explanation
+4級,I (   ) soccer with my friends yesterday. / 私は昨日友達とサッカーをしました。,played,play,plays,playing,「yesterday（昨日）」と過去を表す語があるので、過去形の「played」を使います。
+4級,She (   ) to Kyoto last week. / 彼女は先週京都へ行きました。,went,go,goes,going,「last week（先週）」があるので「go」の不規則な過去形「went」を使います。
+4級,We (   ) not watch TV last night. / 私たちは昨夜テレビを見ませんでした。,did,do,does,were,過去の一般動詞の否定文は「did not ＋ 動詞の原形」で作ります。
+4級,(   ) you study English yesterday? / あなたは昨日英語を勉強しましたか。,Did,Do,Were,Are,一般動詞の過去の疑問文は、文頭に「Did」を置いて後ろを原形にします。
+4級,He (   ) very busy yesterday. / 彼は昨日とても忙しかったです。,was,is,were,did,主語が「He」で過去の話なので、be動詞の過去形「was」を使います。
+4級,They (   ) in the park an hour ago. / 彼らは1時間前に公園にいました。,were,was,are,did,主語が「They（複数）」で過去の話なので、be動詞の過去形「were」を使います。
+4級,I (   ) visit my grandmother tomorrow. / 私は明日祖母を訪ねるつもりです。,will,am,did,was,未来の予定や意志を表すときは、助動詞「will ＋ 動詞の原形」を使います。
+4級,She is going (   ) buy a new bag. / 彼女は新しいかばんを買うつもりです。,to,for,at,in,「be going to ＋ 動詞の原形」で「〜するつもりだ」という未来を表します。
+4級,It will (   ) sunny tomorrow. / 明日は晴れになるでしょう。,be,is,was,being,助動詞「will」の後ろは動詞の原形にするため、be動詞は「be」を使います。
+4級,Ken is (   ) than Tom. / ケンはトムより背が高いです。,taller,tall,tallest,more tall,「than（〜より）」があるので2つを比べる比較級「taller」を使います。
+4級,This book is (   ) interesting than that one. / この本はあの本より面白いです。,more,most,much,very,「interesting」のような長い語を比較級にするときは前に「more」をつけます。
+4級,Mt. Fuji is the (   ) mountain in Japan. / 富士山は日本で一番高い山です。,highest,high,higher,most high,3つ以上の中で一番を表す最上級は「the ＋ -est（highest）」にします。
+4級,Soccer is the (   ) popular sport in my class. / サッカーは私のクラスで一番人気のあるスポーツです。,most,more,much,best,「popular」のような長い語を最上級にするときは「the most 〜」にします。
+4級,I want (   ) visit London someday. / 私はいつかロンドンを訪れたいです。,to,for,of,in,「want to ＋ 動詞の原形」で「〜したい」という意味になります（不定詞）。
+4級,She went to the library (   ) study math. / 彼女は数学を勉強するために図書館へ行きました。,to,for,at,by,「〜するために」という目的を表すときは不定詞の副詞的用法「to ＋ 動詞の原形」を使います。
+4級,I have a lot of homework (   ) do today. / 私は今日すべき宿題がたくさんあります。,to,for,of,in,「すべき宿題」のように名詞を後ろから説明するときは「to ＋ 動詞の原形」を使います。
+4級,He enjoys (   ) the guitar. / 彼はギターを弾くことを楽しみます。,playing,play,to play,played,動詞「enjoy」の後ろに「〜すること」を置くときは動名詞（-ing形）を使います。
+4級,She finished (   ) her room. / 彼女は自分の部屋を掃除し終えました。,cleaning,clean,to clean,cleaned,動詞「finish」の後ろは必ず動名詞（-ing形）をとります。
+4級,(   ) is fun for me. / 泳ぐことは私にとって楽しいです。,Swimming,Swim,Swims,Swam,「〜すること」を主語にするときは動名詞「Swimming」を使います。
+4級,You (   ) wash your hands before dinner. / 夕食の前に手を洗わなければなりません。,must,can,may,will,「〜しなければならない」という義務を表す助動詞は「must」を使います。
+4級,We (   ) to get up early tomorrow. / 私たちは明日早く起きなければなりません。,have,must,should,can,「have to ＋ 動詞の原形」で「〜しなければならない」という意味になります。
+4級,(   ) I open the window? / 窓を開けてもよいですか。,May,Must,Will,Have,ていねいに「〜してもよいですか」と許可を求めるときは「May I 〜?」を使います。
+4級,There (   ) a big park near my house. / 私の家の近くに大きな公園があります。,is,are,have,am,「There is ＋ 単数名詞」で「〜がある・いる」を表します。
+4級,There (   ) two cats on the sofa. / ソファの上に2匹の猫がいます。,are,is,has,was,後ろの「two cats」が複数なので「There are」を使います。
+4級,I was (   ) dinner at seven last night. / 私は昨夜7時に夕食を食べていました。,eating,eat,ate,eats,「was ＋ 動詞のing形」で「（過去のある時点で）〜していた」という過去進行形になります。
+4級,"When I got home, my mother was (   ) TV. / 私が帰宅したとき、母はテレビを見ていました。",watching,watch,watched,watches,過去のある時点の動作を表す過去進行形なので「was watching」にします。
+4級,I think (   ) English is very useful. / 私は英語はとても役に立つと思います。,that,what,which,who,「〜ということ」という文をつなぐ接続詞「that」を使います。
+4級,I stayed home (   ) it rained yesterday. / 昨日雨が降ったので私は家にいました。,because,but,or,if,理由を表す「〜なので」は接続詞「because」を使います。
+4級,"(   ) it is sunny tomorrow, we will go hiking. / もし明日晴れたら、ハイキングに行きます。",If,Because,When,Before,条件を表す「もし〜ならば」は接続詞「If」を使います。
+4級,Please give (   ) a glass of water. / 私にコップ1杯の水をください。,me,I,my,mine,「give ＋ 人 ＋ モノ（人にモノをあげる）」の「人」には目的格「me」を使います。
+3級,English is (   ) in many countries. / 英語は多くの国で話されています。,spoken,speak,spoke,speaking,「〜される（受動態）」は「be動詞 ＋ 過去分詞」で作ります。speakの過去分詞はspokenです。
+3級,This bridge was (   ) a hundred years ago. / この橋は100年前に建てられました。,built,build,building,builds,過去の受動態「was ＋ 過去分詞」です。buildの過去分詞はbuiltです。
+3級,The cake was made (   ) my sister. / そのケーキは私の姉によって作られました。,by,with,from,of,受動態で「〜によって」と動作の主を表すときは前置詞「by」を使います。
+3級,I have (   ) in Tokyo for five years. / 私は5年間東京に住んでいます。,lived,live,living,lives,「ずっと〜している（現在完了・継続）」は「have ＋ 過去分詞」で作ります。
+3級,She has (   ) visited Australia twice. / 彼女はこれまでに2回オーストラリアを訪れたことがあります。,already,yet,ever,never,「すでに／これまでに〜したことがある（経験・完了）」を肯定文で強調するときは「already」を入れます。
+3級,Have you (   ) eaten Thai food? / あなたはこれまでにタイ料理を食べたことがありますか。,ever,already,yet,since,現在完了の疑問文で「これまでに〜したことがありますか」と聞くときは「ever」を使います。
+3級,He has not finished his homework (   ). / 彼はまだ宿題を終えていません。,yet,already,ever,just,現在完了の否定文で「まだ〜していない」を表すときは文末に「yet」を置きます。
+3級,I have known Ken (   ) 2020. / 私は2020年からケンを知っています。,since,for,from,in,「2020年から」のように過去の起点を表すときは「since」を使います（期間ならfor）。
+3級,They have been friends (   ) ten years. / 彼らは10年間ずっと友達です。,for,since,during,in,「10年間」という期間の長さを表すときは「for」を使います。
+3級,This is the girl (   ) speaks French well. / こちらはフランス語を上手に話す少女です。,who,which,whose,what,先行詞が人（the girl）で後ろに動詞が続く主格の関係代名詞は「who」を使います。
+3級,I have a dog (   ) runs very fast. / 私にはとても速く走る犬がいます。,which,who,whom,where,先行詞が動物・モノ（a dog）のときの主格の関係代名詞は「which（またはthat）」を使います。
+3級,The book (   ) I bought yesterday was great. / 私が昨日買った本は素晴らしかったです。,which,who,what,where,先行詞がモノ（The book）で後ろの動詞boughtの目的語になる関係代名詞は「which」です。
+3級,Look at the boy (   ) in the pool. / プールで泳いでいる少年を見てください。,swimming,swim,swam,swims,「〜している少年」と名詞を後ろから修飾するときは現在分詞（-ing形）を使います。
+3級,This is a picture (   ) by Ken. / これはケンによって描かれた絵です。,painted,paint,painting,paints,「〜された絵」と受身の意味で名詞を後ろから修飾するときは過去分詞を使います。
+3級,It is important for us (   ) study English. / 私たちが英語を勉強することは大切です。,to,for,of,in,「It is 形容詞 for 人 to 動詞の原形（人が〜することは…だ）」の構文です。
+3級,I don't know how (   ) use this machine. / 私はこの機械の使い方を知りません。,to,for,can,will,「how to ＋ 動詞の原形」で「〜のしかた（使い方）」という意味になります。
+3級,Tell me what (   ) do next. / 次に何をすべきか教えてください。,to,for,should,will,「what to ＋ 動詞の原形」で「何をすべきか」という意味になります。
+3級,Do you know where he (   )? / 彼がどこに住んでいるか知っていますか。,lives,live,does live,living,文の中に疑問詞が入る間接疑問文では「疑問詞 ＋ 主語 ＋ 動詞」の語順になります。
+3級,I want to know what she (   ) yesterday. / 私は彼女が昨日何を買ったか知りたいです。,bought,buy,did buy,buys,間接疑問文なので「what ＋ she ＋ bought」の普通の語順にします。
+3級,The news made me very (   ). / そのニュースは私をとても幸せにしました。,happy,happily,happiness,to happy,「make ＋ 人 ＋ 形容詞（人を〜な状態にする）」のSVOC構文です。
+3級,We call this cat (   ). / 私たちはこの猫をタマと呼びます。,Tama,to Tama,for Tama,as Tama,「call ＋ A ＋ B（AをBと呼ぶ）」は前置詞を入れずにそのまま続けます。
+3級,My mother told me (   ) clean my room. / 母は私に部屋を掃除するように言いました。,to,for,at,that,「tell ＋ 人 ＋ to 動詞の原形（人に〜するように言う）」の構文です。
+3級,I asked him (   ) help me with my math. / 私は彼に数学を手伝ってくれるように頼みました。,to,for,in,on,「ask ＋ 人 ＋ to 動詞の原形（人に〜してくれるよう頼む）」の構文です。
+3級,He is as (   ) as his father. / 彼は父親と同じくらい背が高いです。,tall,taller,tallest,more tall,「as ＋ 原級 ＋ as」で「〜と同じくらい…」という意味になります。
+3級,I am (   ) in Japanese history. / 私は日本の歴史に興味があります。,interested,interesting,interest,interests,「be interested in 〜（〜に興味がある）」は人が主語のとき過去分詞interestedを使います。
+3級,This movie is very (   ). / この映画はとてもワクワクします。,exciting,excited,excite,excites,映画など「ワクワクさせるモノ」を説明するときは現在分詞「exciting」を使います。
+3級,He left the room (   ) saying anything. / 彼は何も言わずに部屋を出ました。,without,with,for,by,「without ＋ 動名詞（〜せずに）」という重要表現です。
+3級,Thank you for (   ) me to the party. / パーティーに招待してくれてありがとう。,inviting,invite,invited,to invite,前置詞「for」の後ろに動詞を置くときは動名詞（-ing形）にします。
+3級,I am looking forward to (   ) you soon. / もうすぐあなたに会えるのを楽しみにしています。,seeing,see,saw,seen,「look forward to ＋ 動名詞」のtoは前置詞なので後ろは-ing形になります。
+3級,Ken is the boy (   ) mother is a famous singer. / ケンは母親が有名な歌手である少年です。,whose,who,which,that,「その母親が〜（所有格）」を表す関係代名詞は「whose」を使います。
+準2級,It has been (   ) since this morning. / 今朝からずっと雨が降り続いています。,raining,rain,rained,rains,「ずっと〜し続けている（現在完了進行形）」は「have/has been ＋ -ing形」で作ります。
+準2級,When I arrived at the station, the train had already (   ). / 駅に着いたとき、電車はすでに出発していました。,left,leave,leaving,leaves,過去のある時点よりさらに前の出来事（過去完了）は「had ＋ 過去分詞」で表します。
+準2級,If I (   ) a bird, I could fly to you. / もし私が鳥なら、あなたのところへ飛んでいけるのに。,were,am,will be,have been,現在の事実に反する仮定法過去では、主語がIでもbe動詞は「were」を使うのが基本です。
+準2級,If I had enough money, I (   ) buy that car. / もし十分なお金があれば、あの車を買うのに。,would,will,shall,am,仮定法過去の帰結節では助動詞の過去形「would / could ＋ 動詞の原形」を使います。
+準2級,I wish I (   ) speak Spanish fluently. / スペイン語を流暢に話せたらいいのになあ。,could,can,will,may,「I wish ＋ 仮定法過去」で「（今）〜ならいいのに」という願望を表します。
+準2級,This is the town (   ) I was born. / ここは私が生まれた町です。,where,which,who,what,場所の先行詞（the town）に完全な文が続くときは関係副詞「where」を使います。
+準2級,I still remember the day (   ) we first met. / 私たちが初めて会った日を今でも覚えています。,when,where,which,what,時の先行詞（the day）に完全な文が続くときは関係副詞「when」を使います。
+準2級,That is the reason (   ) he was late. / それが彼が遅刻した理由です。,why,when,where,which,理由の先行詞（the reason）の後ろには関係副詞「why」を使います。
+準2級,My father made me (   ) my room. / 父は私に部屋を掃除させました。,clean,to clean,cleaned,cleaning,使役動詞「make ＋ O ＋ 動詞の原形」で「Oに〜させる」という意味になります。
+準2級,Please let me (   ) your answer tomorrow. / 明日あなたの答えを私に知らせてください。,know,to know,knew,knowing,使役動詞「let ＋ O ＋ 動詞の原形」で「Oに〜させてあげる・させる」を表します。
+準2級,I saw him (   ) the street. / 私は彼が通りを渡るのを見ました。,cross,to cross,crossed,crosses,知覚動詞「see ＋ O ＋ 原形（または-ing）」で「Oが〜するのを見る」を表します。
+準2級,I had my bike (   ) yesterday. / 私は昨日自転車を修理してもらいました。,repaired,repair,repairing,to repair,「have ＋ モノ ＋ 過去分詞」で「モノを〜してもらう（される）」という意味になります。
+準2級,"(   ) along the street, I met an old friend. / 通りを歩いていたとき、私は古い友人に会いました。",Walking,Walk,Walked,To walk,主語（I）が能動的に「歩いている」ことを表す分詞構文なので現在分詞「Walking」を使います。
+準2級,"(   ) from the top of the hill, the town looks beautiful. / 丘の上から見ると、その町は美しく見えます。",Seen,Seeing,See,To see,主語（the town）は「見られる」側なので、過去分詞で始まる分詞構文「Seen」にします。
+準2級,He is too young (   ) drive a car. / 彼は若すぎて車を運転できません。,to,for,that,so,「too ＋ 形容詞 ＋ to 動詞の原形」で「〜すぎて…できない」という意味になります。
+準2級,She is kind (   ) to help everyone. / 彼女はみんなを助けるほど親切です。,enough,too,so,very,「形容詞 ＋ enough ＋ to 動詞の原形」で「〜するほど十分…」を表します。
+準2級,It was (   ) cold that we stayed inside. / とても寒かったので私たちは家の中にいました。,so,too,very,such,「so ＋ 形容詞 ＋ that 節」で「とても〜なので…」という結果を表します。
+準2級,He studied hard so (   ) he could pass the exam. / 彼は試験に合格できるように一生懸命勉強しました。,that,to,as,for,「so that S can/could 〜」で「〜できるように」という目的を表します。
+準2級,This car must (   ) washed today. / この車は今日洗われなければなりません。,be,is,was,been,助動詞を含む受動態は「助動詞 ＋ be ＋ 過去分詞」の形になります。
+準2級,You had (   ) see a doctor right away. / あなたはすぐに医者に診てもらったほうがよいです。,better,best,good,well,「had better ＋ 動詞の原形」で「〜したほうがよい（強い忠告）」を表します。
+準2級,He (   ) be very tired after the long trip. / 長い旅行の後なので彼はとても疲れているに違いない。,must,can,should,may,強い確信を表す「〜に違いない」は助動詞「must」を使います。
+準2級,That story (   ) be true. / その話が本当であるはずがない。,cannot,must not,may not,need not,「〜のはずがない」という強い否定の推量は「cannot（can't）」を使います。
+準2級,She used (   ) live in New York. / 彼女は以前はニューヨークに住んでいました。,to,for,at,in,「used to ＋ 動詞の原形」で「以前はよく〜したものだ・かつて〜だった」を表します。
+準2級,I am used to (   ) up early. / 私は早起きすることに慣れています。,getting,get,got,gets,「be used to ＋ 動名詞」のtoは前置詞なので「〜することに慣れている」は-ing形になります。
+準2級,I remember (   ) him at the party last year. / 私は昨年パーティーで彼に会ったことを覚えています。,meeting,to meet,meet,met,「remember ＋ 動名詞」は「過去に〜したことを覚えている」という意味になります。
+準2級,Don't forget (   ) lock the door before leaving. / 出かける前にドアに鍵をかけるのを忘れないで。,to,for,of,at,「forget ＋ to 動詞の原形」は「（これから）〜するのを忘れる」という意味になります。
+準2級,He stopped (   ) to listen to me. / 彼は私の話を聞くために話すのをやめました。,talking,to talk,talk,talked,「stop ＋ 動名詞」は「〜するのをやめる」（stop to Vは「〜するために立ち止まる」）。
+準2級,Not only Ken (   ) also Yumi likes music. / ケンだけでなくユミも音楽が好きです。,but,and,or,so,「not only A but also B」で「AだけでなくBも」という相関接続詞です。
+準2級,You can choose (   ) tea or coffee. / 紅茶かコーヒーのどちらかを選べます。,either,neither,both,not,「either A or B」で「AかBのどちらか」という意味になります。
+準2級,He speaks (   ) English nor Japanese. / 彼は英語も日本語も話しません。,neither,either,both,all,「neither A nor B」で「AもBもどちらも〜ない」という意味になります。
+2級,"If I had known the truth, I (   ) have told you. / もし真実を知っていたら、あなたに話したのに。",would,will,shall,can,過去の事実に反する仮定法過去完了は「If S had p.p., S would have p.p.」の形をとります。
+2級,"If he had left earlier, he would have (   ) the train. / もしもっと早く出ていれば、電車に間に合ったのに。",caught,catch,catching,catches,仮定法過去完了の帰結節は「would have ＋ 過去分詞（caught）」になります。
+2級,I wish I had (   ) harder for the test. / テストのためにもっと一生懸命勉強しておけばよかったなあ。,studied,study,studying,studies,過去の後悔を表すときは「I wish ＋ 過去完了（had ＋ 過去分詞）」を使います。
+2級,She talks as if she (   ) everything. / 彼女はまるで何でも知っているかのように話します。,knew,knows,knowing,will know,「as if ＋ 仮定法過去（まるで〜であるかのように）」で事実と違う様子を表します。
+2級,It is high time that you (   ) to bed. / もうそろそろ寝る時間ですよ。,went,go,will go,have gone,「It is (high) time ＋ 仮定法過去」で「もう〜すべき時間だ」を表します。
+2級,It was Tom (   ) broke the window yesterday. / 昨日窓を割ったのは他ならぬトムでした。,that,what,which,where,特定の語句を強調する強調構文「It is/was 〜 that ...」です（人のときはwhoも可）。
+2級,Never (   ) I seen such a beautiful sunset. / こんな美しい夕日は今までに見たことがありません。,have,did,am,was,否定語「Never」が文頭に出ると「助動詞 ＋ 主語 ＋ 動詞」の倒置が起きます。
+2級,Little (   ) he know that she was leaving. / 彼女が去ろうとしていることを彼はほとんど知らなかった。,did,was,has,does,準否定語「Little」が文頭に出ると「did ＋ 主語 ＋ 動詞の原形」の倒置になります。
+2級,Only then (   ) I realize my mistake. / そのとき初めて私は自分の過ちに気づきました。,did,was,have,am,「Only ＋ 副詞句」が文頭に出ると主節で倒置が起きます。
+2級,You can invite (   ) you like to the party. / パーティーには好きな人を誰でも招待してよいですよ。,whoever,whatever,whichever,however,「〜する人は誰でも」を表す複合関係代名詞は「whoever」を使います。
+2級,"(   ) happens, I will always support you. / 何が起ころうとも、私はいつもあなたを応援します。",Whatever,Whoever,However,Wherever,「何が〜しようとも」という譲歩を表す複合関係代名詞は「Whatever」です。
+2級,"(   ) hard he tried, he couldn't open the box. / どんなに一生懸命やっても、彼はその箱を開けられなかった。",However,Whatever,Whoever,Whenever,後ろに形容詞・副詞（hard）を伴って「どんなに〜しても」を表すのは「However」です。
+2級,"My uncle, (   ) lives in Canada, is coming next week. / カナダに住んでいる私の叔父が来週来ます。",who,that,what,whom,カンマの後ろに続く関係代名詞の非制限用法では「that」は使えず、人なら「who」を使います。
+2級,"He passed the exam, (   ) surprised all of us. / 彼は試験に合格したが、そのことは私たち全員を驚かせた。",which,that,what,who,前の文全体の内容を先行詞にとる非制限用法では「, which」を使います。
+2級,I found (   ) difficult to solve the problem. / 私はその問題を解くことが難しいとわかりました。,it,that,this,what,「find it ＋ 形容詞 ＋ to V」の形式目的語「it」を使う頻出構文です。
+2級,The rain prevented us (   ) going on a picnic. / 雨のせいで私たちはピクニックに行けませんでした。,from,to,of,by,「prevent A from -ing」で「Aが〜するのを妨げる」という重要語法です。
+2級,This photo reminds me (   ) my childhood. / この写真を見ると子供時代を思い出します。,of,to,for,with,「remind A of B」で「AにBを思い出させる」という重要語法です。
+2級,I provided the guests (   ) fresh towels. / 私はお客さんたちに清潔なタオルを用意しました。,with,for,to,of,「provide 人 with モノ」で「人にモノを提供する」を表します。
+2級,He is proud (   ) his daughter's success. / 彼は娘の成功を誇りに思っています。,of,in,at,with,「be proud of 〜」で「〜を誇りに思う」という熟語です。
+2級,She took advantage (   ) the sunny weather to dry her clothes. / 彼女は晴天を利用して洗濯物を干しました。,of,to,in,for,「take advantage of 〜」で「〜を利用する」という重要熟語です。
+2級,No matter (   ) busy you are, you should eat breakfast. / どんなに忙しくても、朝食は食べるべきです。,how,what,who,where,「No matter how ＋ 形容詞/副詞」で「どんなに〜しても（＝However）」を表します。
+2級,He sat there with his arms (   ). / 彼は腕を組んでそこに座っていました。,folded,fold,folding,to fold,付帯状況のwith「with ＋ O ＋ 過去分詞（Oが〜された状態で）」です。腕は組まれる側なのでfolded。
+2級,Don't leave the water (   ) while brushing your teeth. / 歯を磨いている間、水を出しっぱなしにしないで。,running,run,ran,to run,「leave ＋ O ＋ -ing（Oを〜したままにしておく）」の構文です。
+2級,The doctor suggested that he (   ) smoking immediately. / 医者は彼にすぐ禁煙するよう提案しました。,quit,quits,quitted,quitting,提案・要求を表す動詞「suggest」のthat節内では動詞の原形（仮定法現在）を使います。
+2級,It is essential that every student (   ) the meeting. / すべての生徒が会議に出席することが不可欠です。,attend,attends,attended,attending,「It is essential that S (should) 原形」は2級で頻出の仮定法現在です。
+2級,I would rather stay home (   ) go out in this rain. / この雨の中出かけるよりむしろ家にいたいです。,than,to,from,as,「would rather A than B」で「BするよりむしろAしたい」を表します。
+2級,He is by (   ) the best player on the team. / 彼はチームの中で断トツで最高の選手です。,far,much,very,more,最上級を強める「by far（断然・はるかに）」という重要表現です。
+2級,The more you practice, the (   ) you will become. / 練習すればするほど、あなたは上手になります。,better,good,best,well,「The 比較級 〜, the 比較級 ...（〜すればするほどますます…）」の構文です。
+2級,He cannot have (   ) such a foolish mistake. / 彼がそんな愚かな間違いをしたはずがない。,made,make,making,makes,過去の事柄への強い否定推量は「cannot have ＋ 過去分詞（〜したはずがない）」を使います。
+2級,You should have (   ) me earlier. / もっと早く私に教えてくれればよかったのに。,told,tell,telling,tells,過去への後悔・非難を表す「should have ＋ 過去分詞（〜すべきだったのに）」です。
+1級,"(   ) I known about the traffic jam, I would have taken the train. / 渋滞を知っていたら、電車に乗ったのに。",Had,If,Were,Should,仮定法過去完了の「If」を省略すると「Had ＋ S ＋ 過去分詞」の倒置が起きます。
+1級,"(   ) you need any further assistance, please do not hesitate to contact us. / 万が一さらにご支援が必要でしたら、遠慮なくご連絡ください。",Should,Would,Had,Were,「If you should 〜（万が一〜なら）」のif省略による倒置表現「Should you 〜」です。
+1級,"(   ) it not for your generous support, the project would fail. / あなたの寛大な支援がなければ、その計画は失敗するだろう。",Were,Had,Should,Was,「If it were not for 〜（もし〜がなければ）」のif省略倒置形です。
+1級,"Hardly had we reached the summit (   ) it began to snow heavily. / 頂上に着くやいなや、大雪が降り始めた。",when,than,that,then,「Hardly had S p.p. when 〜」で「〜するやいなや…」を表します（No soonerならthan）。
+1級,"No sooner had the announcement been made (   ) the crowd cheered. / 発表がなされるやいなや、群衆は歓声を上げた。",than,when,that,after,「No sooner had S p.p. than 〜」で「〜するやいなや…」を表す1級頻出構文です。
+1級,"Not until the results were published (   ) the researchers celebrate. / 結果が公表されるまで、研究者たちは祝わなかった。",did,were,had,do,「Not until 〜」が文頭に出ると主節が「did ＋ S ＋ 原形」と倒置されます。
+1級,"Much (   ) I admire his work, I cannot agree with his latest proposal. / 彼の業績は大いに称賛しているが、最新の提案には賛成できない。",as,although,even,despite,「副詞/形容詞 ＋ as ＋ S ＋ V（〜だけれども）」という譲歩の倒置構文です。
+1級,"Strange (   ) it may sound, the ancient method proved more effective. / 奇妙に聞こえるかもしれないが、その古代の方法のほうが効果的だった。",though,although,however,while,「形容詞 ＋ though/as ＋ S ＋ V」で「〜かもしれないが」という譲歩を表します。
+1級,The committee demanded that the report (   ) submitted by Friday. / 委員会はその報告書が金曜日までに提出されるよう要求した。,be,is,was,being,要求動詞「demand」のthat節内は仮定法現在で、受動態なら「be ＋ 過去分詞」になります。
+1級,It is imperative that the government (   ) decisive action now. / 政府が今断固たる措置をとることが極めて重要である。,take,takes,took,taking,「It is imperative that S (should) 原形」で「〜することが不可欠だ」を表します。
+1級,She is anything (   ) satisfied with the current outcome. / 彼女は現在の結果に決して満足していない。,but,than,except,from,「anything but 〜」で「決して〜ではない（＝not at all）」という重要慣用表現です。
+1級,The new policy is all (   ) certain to spark heated debate. / その新政策は激しい議論を巻き起こすことがほぼ確実だ。,but,except,only,just,「all but 〜」で「ほとんど〜（＝almost）」という意味になります。
+1級,He went so far (   ) to accuse his colleague of dishonesty. / 彼は同僚を不誠実だと非難するほどにまで及んだ。,as,that,than,to,「go so far as to V」で「〜するほどまでにする（極端な行動に出る）」を表します。
+1級,There is no point (   ) crying over spilled milk. / 覆水盆に返らず（済んだことを悔やんでも無駄だ）。,in,to,for,of,「There is no point (in) -ing」で「〜しても無駄だ」という慣用表現です。
+1級,It goes without (   ) that integrity is vital for any leader. / 誠実さがすべてのリーダーにとって不可欠なのは言うまでもない。,saying,telling,speaking,talking,「It goes without saying that 〜（〜は言うまでもない）」は1級の定番表現です。
+1級,Far (   ) being discouraged, she grew even more determined. / 落胆するどころか、彼女はさらに決意を固めた。,from,to,of,by,「far from -ing（〜するどころか全くない）」という重要構文です。
+1級,He speaks four languages, not to (   ) his native tongue. / 母国語は言うまでもなく、彼は4か国語を話す。,mention,say,tell,speak,「not to mention 〜（〜は言うまでもなく）」という頻出の慣用句です。
+1級,The museum houses a vast collection, most of (   ) dates back to the 16th century. / その美術館は膨大なコレクションを収蔵しており、その大半は16世紀にさかのぼる。,which,them,that,whom,接続詞がない2節をつなぐため代名詞themではなく関係代名詞「most of which」を使います。
+1級,The economy is gradually recovering, (   ) at a slower pace than expected. / 経済は徐々に回復しつつあるが、予想よりも緩やかなペースである。,albeit,despite,unless,whereas,「albeit 〜（もっとも〜ではあるが）」は形容詞句・副詞句を直接導ける1級レベルの接続詞です。
+1級,The CEO resigned in the (   ) of the accounting scandal. / 会計不祥事の余波を受けて、CEOは辞任した。,wake,front,edge,side,「in the wake of 〜（〜の直後に・〜の結果として）」は1級語彙・語法の頻出表現です。
+1級,The treaty was signed with a (   ) to promoting regional stability. / その条約は地域の安定を促進する目的で署名された。,view,sight,look,plan,「with a view to -ing（〜する目的で）」というフォーマルな熟語です。
+1級,Such was the force of the storm (   ) hundreds of trees were uprooted. / 嵐の勢いはすさまじく、何百本もの木が根こそぎ倒された。,that,as,which,so,「Such ＋ be動詞 ＋ S ＋ that 節」は「so/such 〜 that」の倒置構文です。
+1級,I would appreciate (   ) if you could review the draft by noon. / 正午までに草案をご確認いただければ幸いです。,it,that,this,you,「appreciate it if 〜」のようにappreciateは直接if節を目的語にとれないため形式目的語itを置きます。
+1級,The experiment failed not because the theory was flawed, (   ) because the data was incomplete. / 実験が失敗したのは理論に欠陥があったからではなく、データが不完全だったからだ。,but,and,or,nor,「not because A, but because B（AだからではなくBだから）」の対比構文です。
+1級,Scarcely anyone noticed the subtle shift in his tone, (   ) they? / 彼の口調の微妙な変化に気づいた人はほとんどいなかったよね？,did,didn't,were,weren't,準否定語「Scarcely」を含む文は否定文扱いなので、付加疑問文は肯定の「did they?」になります。
+1級,He is none the (   ) respected for having admitted his error. / 誤りを認めたからといって彼の尊敬が減ることは全くない。,less,more,better,worse,「none the less for 〜（〜にもかかわらず少しも劣らず）」という慣用表現です。
+1級,The athlete's persistence eventually paid (   ) with an Olympic gold medal. / その選手の粘り強さはついにオリンピック金メダルという形で実を結んだ。,off,out,up,back,「pay off（努力などが報われる・成功する）」は頻出の句動詞です。
+1級,The proposal met (   ) fierce opposition from local residents. / その提案は地元住民からの激しい反対に遭った。,with,to,for,by,「meet with 〜（反対・困難・承認などに遭遇する）」という重要コロケーションです。
+1級,She is well (   ) of the risks involved in launching a startup. / 彼女は起業に伴うリスクを十分に認識している。,aware,known,familiar,clear,「be aware of 〜（〜を認識している）」という語法（familiarならwith）。
+1級,By the time the rescue team arrives, the hikers will have (   ) out of water. / 救助隊が到着するころには、登山者たちは水が尽きているだろう。,run,ran,running,runs,未来完了「will have ＋ 過去分詞」で「run out of 〜（〜を使い果たす）」の過去分詞は「run」です。`;
+
+        // 5級100問をパース（既存ID g001〜g100 をそのまま維持）
+        const GRAMMAR_DATA_5 = RAW_GRAMMAR_CSV_5.trim().split('\n').slice(1).filter(l => l.trim()).map((line, index) => {
+            const cols = parseCsvLine(line);
+            const [, rawWord, answer, d1, d2, d3, explanation] = cols;
+            const parts = (rawWord || '').split(' / ');
+            const rawEn = (parts[0] || '').trim();
+            const ja = (parts[1] || '').trim();
+            const question = rawEn.replace(/\(\s*\)/g, '(  1  )');
+            const fullEn = rawEn.replace(/\(\s*\)/g, answer || '');
+            return {
+                id: `g${String(index + 1).padStart(3, '0')}`,
+                level: '5級',
+                genre: '英文法',
+                question,
+                ja,
+                fullEn,
+                answer: answer || '',
+                dummy: [d1 || '', d2 || '', d3 || ''],
+                explanation: explanation || ''
+            };
+        });
+
+        // 4級〜1級（各30問＝計150問）をパース
+        const levelCounter = {};
+        const GRAMMAR_DATA_UPPER = RAW_GRAMMAR_CSV_UPPER.trim().split('\n').slice(1).filter(l => l.trim()).map((line) => {
+            const cols = parseCsvLine(line);
+            const [level, rawWord, answer, d1, d2, d3, explanation] = cols;
+            levelCounter[level] = (levelCounter[level] || 0) + 1;
+            const prefixMap = { '4級': 'g4', '3級': 'g3', '準2級': 'gp2', '2級': 'g2', '1級': 'g1' };
+            const prefix = prefixMap[level] || 'gx';
+            const parts = (rawWord || '').split(' / ');
+            const rawEn = (parts[0] || '').trim();
+            const ja = (parts[1] || '').trim();
+            const question = rawEn.replace(/\(\s*\)/g, '(  1  )');
+            const fullEn = rawEn.replace(/\(\s*\)/g, answer || '');
+            return {
+                id: `${prefix}_${String(levelCounter[level]).padStart(3, '0')}`,
+                level: level || '4級',
+                genre: '英文法',
+                question,
+                ja,
+                fullEn,
+                answer: answer || '',
+                dummy: [d1 || '', d2 || '', d3 || ''],
+                explanation: explanation || ''
+            };
+        });
+
+        const ALL_GRAMMAR_DATA = [...GRAMMAR_DATA_5, ...GRAMMAR_DATA_UPPER];
+
+        function getGrammarByLevel(level) {
+            if (level === '総合') return ALL_GRAMMAR_DATA;
+            return ALL_GRAMMAR_DATA.filter(g => g.level === level);
+        }
+
+        function formatLevelName(level) {
+            return level === '総合' ? '英検総合' : `英検${level}`;
+        }
+
+        // ==========================================
+        // 2. アカウント・設定・ごほうびチケット管理 (localStorage)
+        // ==========================================
+        const STORAGE_KEY = 'eiken5_kids_game_data_v2';
+        const LEGACY_KEYS = ['eiken5_kids_game_data_v1', 'eiken5_kids_game_data', 'eiken5_game_data'];
+        const PIN_VAULT_KEY = 'eiken5_kids_pin_vault_v1';
+        const SETTINGS_KEY = 'eiken_app_settings_v1';
+
+        const defaultAccounts = [
+            { id: 0, name: 'プレイヤー1', avatar: '🐶', totalPoints: 0, maxCombo: 0, stamps: [], wordStats: {}, pin: '', tickets: [] },
+            { id: 1, name: 'プレイヤー2', avatar: '🐱', totalPoints: 0, maxCombo: 0, stamps: [], wordStats: {}, pin: '', tickets: [] }
+        ];
+
+        const defaultSettings = {
+            targetLevel: '5級',
+            dailyWordCount: 20,
+            dailyGrammarCount: 10
+        };
+
+        let appSettings = loadAppSettings();
+        let accounts = loadAccounts();
+        let currentPlayerIndex = 0;
+        let editingPlayerIndex = 0;
+
+        // ゲーム状態変数
+        let gameMode = 'normal';
+        let selectedGenre = 'すべて';
+        let quizQuestions = [];
+        let currentQuestionIndex = 0;
+        let sessionScore = 0;
+        let currentCombo = 0;
+        let sessionMaxCombo = 0;
+        let sessionCorrectCount = 0;
+        let isAnswering = false;
+
+        // 単語ちょう・文法ちょうフィルター状態
+        let wbStatusFilter = 'all';
+        let wbGenreFilter = 'すべて';
+        let gbStatusFilter = 'all';
+
+        function loadAppSettings() {
+            try {
+                const raw = localStorage.getItem(SETTINGS_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        targetLevel: parsed.targetLevel || defaultSettings.targetLevel,
+                        dailyWordCount: typeof parsed.dailyWordCount === 'number' ? parsed.dailyWordCount : defaultSettings.dailyWordCount,
+                        dailyGrammarCount: typeof parsed.dailyGrammarCount === 'number' ? parsed.dailyGrammarCount : defaultSettings.dailyGrammarCount
+                    };
+                }
+            } catch (e) {
+                console.warn('設定読み込みエラー:', e);
+            }
+            return { ...defaultSettings };
+        }
+
+        function saveAppSettingsToStorage() {
+            try {
+                localStorage.setItem(SETTINGS_KEY, JSON.stringify(appSettings));
+            } catch (e) {
+                console.warn('設定保存エラー:', e);
+            }
+        }
+
+        function normalizeSingleAccount(acc, idx) {
+            const base = defaultAccounts[idx] || defaultAccounts[0];
+            return {
+                id: idx,
+                name: (acc && acc.name) ? acc.name : base.name,
+                avatar: (acc && acc.avatar) ? acc.avatar : base.avatar,
+                totalPoints: (acc && typeof acc.totalPoints === 'number') ? acc.totalPoints : 0,
+                maxCombo: (acc && typeof acc.maxCombo === 'number') ? acc.maxCombo : 0,
+                stamps: (acc && Array.isArray(acc.stamps)) ? acc.stamps : [],
+                wordStats: (acc && acc.wordStats && typeof acc.wordStats === 'object') ? acc.wordStats : {},
+                pin: (acc && typeof acc.pin === 'string') ? acc.pin : '',
+                tickets: (acc && Array.isArray(acc.tickets)) ? acc.tickets : []
+            };
+        }
+
+        function normalizeAccounts(parsed) {
+            if (Array.isArray(parsed) && parsed.length === 2) {
+                return parsed.map((acc, idx) => normalizeSingleAccount(acc, idx));
+            }
+            return null;
+        }
+
+        function loadAccounts() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const normalized = normalizeAccounts(JSON.parse(saved));
+                    if (normalized) return normalized;
+                }
+                for (const oldKey of LEGACY_KEYS) {
+                    const oldSaved = localStorage.getItem(oldKey);
+                    if (oldSaved) {
+                        const normalized = normalizeAccounts(JSON.parse(oldSaved));
+                        if (normalized) {
+                            localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+                            return normalized;
+                        }
+                    }
+                }
+            } catch (e) {
+                console.error('データ読み込みエラー:', e);
+            }
+            return JSON.parse(JSON.stringify(defaultAccounts));
+        }
+
+        function saveAccounts() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(accounts));
+                syncPinnedAccountsToVault();
+            } catch (e) {
+                console.error('データ保存エラー:', e);
+            }
+        }
+
+        // 2.1 名前＋4桁数字 引き継ぎ保管庫
+        function loadPinVault() {
+            try {
+                const raw = localStorage.getItem(PIN_VAULT_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') return parsed;
+                }
+            } catch (e) {
+                console.warn('PIN保管庫読み込みエラー:', e);
+            }
+            return {};
+        }
+
+        function savePinVault(vault) {
+            try {
+                localStorage.setItem(PIN_VAULT_KEY, JSON.stringify(vault));
+            } catch (e) {
+                console.warn('PIN保管庫保存エラー:', e);
+            }
+        }
+
+        function makeVaultKey(name, pin) {
+            return `${name.trim().toLowerCase()}::${pin.trim()}`;
+        }
+
+        function syncPinnedAccountsToVault() {
+            const vault = loadPinVault();
+            let updated = false;
+            accounts.forEach(acc => {
+                if (acc.pin && /^\d{4}$/.test(acc.pin) && acc.name && acc.name.trim()) {
+                    const key = makeVaultKey(acc.name, acc.pin);
+                    vault[key] = {
+                        name: acc.name.trim(),
+                        avatar: acc.avatar,
+                        totalPoints: acc.totalPoints,
+                        maxCombo: acc.maxCombo,
+                        stamps: [...acc.stamps],
+                        wordStats: JSON.parse(JSON.stringify(acc.wordStats)),
+                        pin: acc.pin,
+                        tickets: Array.isArray(acc.tickets) ? JSON.parse(JSON.stringify(acc.tickets)) : [],
+                        updatedAt: Date.now()
+                    };
+                    updated = true;
+                }
+            });
+            if (updated) savePinVault(vault);
+        }
+
+        function openPinModal() {
+            const regSlot = document.getElementById('pin-register-slot');
+            const loadSlot = document.getElementById('pin-load-slot');
+            regSlot.options[0].textContent = `枠1（${accounts[0].name}）`;
+            regSlot.options[1].textContent = `枠2（${accounts[1].name}）`;
+            regSlot.value = String(currentPlayerIndex);
+            loadSlot.value = String(currentPlayerIndex);
+
+            document.getElementById('pin-register-code').value = accounts[currentPlayerIndex].pin || '';
+            document.getElementById('pin-load-name').value = '';
+            document.getElementById('pin-load-code').value = '';
+            document.getElementById('pin-register-msg').classList.add('hidden');
+            document.getElementById('pin-load-msg').classList.add('hidden');
+            document.getElementById('modal-pin').classList.remove('hidden');
+        }
+
+        function closePinModal() {
+            document.getElementById('modal-pin').classList.add('hidden');
+        }
+
+        function registerPlayerPin() {
+            const slotIdx = parseInt(document.getElementById('pin-register-slot').value, 10);
+            const pin = document.getElementById('pin-register-code').value.trim();
+            const msgEl = document.getElementById('pin-register-msg');
+
+            if (!/^\d{4}$/.test(pin)) {
+                msgEl.textContent = '⚠️ 数字4桁（例: 1234）を入れてね！';
+                msgEl.className = 'text-[11px] font-extrabold text-rose-500';
+                msgEl.classList.remove('hidden');
+                return;
+            }
+
+            accounts[slotIdx].pin = pin;
+            saveAccounts();
+            updateSelectScreenUI();
+            updateHomeScreenUI();
+
+            msgEl.textContent = `✅ 「${accounts[slotIdx].name}」＋「${pin}」で登録＆自動保存しました！`;
+            msgEl.className = 'text-[11px] font-extrabold text-emerald-600';
+            msgEl.classList.remove('hidden');
+        }
+
+        function loadPlayerByPin() {
+            const name = document.getElementById('pin-load-name').value.trim();
+            const pin = document.getElementById('pin-load-code').value.trim();
+            const slotIdx = parseInt(document.getElementById('pin-load-slot').value, 10);
+            const msgEl = document.getElementById('pin-load-msg');
+
+            if (!name || !/^\d{4}$/.test(pin)) {
+                msgEl.textContent = '⚠️ プレイヤー名と数字4桁を両方入れてね！';
+                msgEl.className = 'text-[11px] font-extrabold text-rose-500';
+                msgEl.classList.remove('hidden');
+                return;
+            }
+
+            const vault = loadPinVault();
+            const key = makeVaultKey(name, pin);
+            const savedData = vault[key];
+
+            if (!savedData) {
+                msgEl.textContent = '❌ その名前と4桁数字のデータは見つかりませんでした';
+                msgEl.className = 'text-[11px] font-extrabold text-rose-500';
+                msgEl.classList.remove('hidden');
+                return;
+            }
+
+            accounts[slotIdx] = normalizeSingleAccount({
+                ...savedData,
+                avatar: accounts[slotIdx].avatar
+            }, slotIdx);
+            saveAccounts();
+            updateSelectScreenUI();
+            updateHomeScreenUI();
+
+            msgEl.textContent = `✅ 「${accounts[slotIdx].name}」のデータを枠${slotIdx + 1}に読み込みました！`;
+            msgEl.className = 'text-[11px] font-extrabold text-emerald-600';
+            msgEl.classList.remove('hidden');
+        }
+
+        // 2.2 設定モーダル ＆ ごほうびチケット交換・消費リセット機能
+        const REWARD_TICKETS = [
+            { id: 'ice', name: 'アイス', icon: '🍦', cost: 10000 },
+            { id: 'juice', name: 'ジュース', icon: '🧃', cost: 10000 },
+            { id: 'dvd', name: 'DVD', icon: '📀', cost: 10000 },
+            { id: 'game10', name: 'ゲーム＋10分', icon: '🎮', cost: 30000 }
+        ];
+
+        let pendingResetTicketId = null;
+
+        function openSettingsModal() {
+            document.getElementById('setting-target-level').value = appSettings.targetLevel;
+            document.getElementById('setting-daily-words').value = String(appSettings.dailyWordCount);
+            document.getElementById('setting-daily-grammar').value = String(appSettings.dailyGrammarCount);
+            pendingResetTicketId = null;
+            const ticketMsg = document.getElementById('ticket-shop-msg');
+            if (ticketMsg) ticketMsg.classList.add('hidden');
+            renderTicketShopUI();
+            document.getElementById('modal-settings').classList.remove('hidden');
+        }
+
+        function closeSettingsModal() {
+            pendingResetTicketId = null;
+            document.getElementById('modal-settings').classList.add('hidden');
+        }
+
+        function saveAppSettings() {
+            appSettings.targetLevel = document.getElementById('setting-target-level').value;
+            appSettings.dailyWordCount = parseInt(document.getElementById('setting-daily-words').value, 10) || 20;
+            appSettings.dailyGrammarCount = parseInt(document.getElementById('setting-daily-grammar').value, 10);
+            if (isNaN(appSettings.dailyGrammarCount)) appSettings.dailyGrammarCount = 10;
+            saveAppSettingsToStorage();
+            updateSelectScreenUI();
+            updateHomeScreenUI();
+            closeSettingsModal();
+        }
+
+        function renderTicketShopUI() {
+            const player = accounts[currentPlayerIndex] || accounts[0];
+            if (!player) return;
+            if (!Array.isArray(player.tickets)) player.tickets = [];
+
+            const ptsEl = document.getElementById('ticket-shop-pts');
+            if (ptsEl) ptsEl.textContent = player.totalPoints.toLocaleString();
+
+            const itemsEl = document.getElementById('ticket-shop-items');
+            if (itemsEl) {
+                itemsEl.innerHTML = '';
+                REWARD_TICKETS.forEach(item => {
+                    const canAfford = player.totalPoints >= item.cost;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.onclick = () => exchangeTicket(item.id);
+                    btn.className = canAfford
+                        ? 'btn-3d bg-white hover:bg-pink-100 border-2 border-pink-300 rounded-2xl p-2.5 text-center shadow-[0_3px_0_#f472b6] transition'
+                        : 'bg-white/60 border-2 border-slate-200 rounded-2xl p-2.5 text-center opacity-60 transition';
+                    btn.innerHTML = `
+                        <div class="text-2xl leading-none mb-1">${item.icon}</div>
+                        <div class="text-xs font-extrabold text-slate-800">${item.name}</div>
+                        <div class="text-[11px] font-extrabold ${canAfford ? 'text-pink-600' : 'text-slate-400'} mt-0.5">${item.cost.toLocaleString()} pt</div>
+                    `;
+                    itemsEl.appendChild(btn);
+                });
+            }
+
+            const ownedCountEl = document.getElementById('ticket-owned-count');
+            if (ownedCountEl) ownedCountEl.textContent = player.tickets.length;
+
+            const ownedListEl = document.getElementById('ticket-owned-list');
+            if (ownedListEl) {
+                ownedListEl.innerHTML = '';
+                if (player.tickets.length === 0) {
+                    ownedListEl.innerHTML = `
+                        <div class="bg-white/70 rounded-xl p-3 text-center text-[11px] font-bold text-slate-400 border border-dashed border-pink-200">
+                            交換したチケットはまだありません
+                        </div>
+                    `;
+                } else {
+                    player.tickets.forEach(ticket => {
+                        const row = document.createElement('div');
+                        row.className = 'bg-white rounded-xl p-2.5 border border-pink-200 flex items-center justify-between space-x-2 shadow-2xs';
+                        const isConfirming = (pendingResetTicketId === ticket.id);
+                        row.innerHTML = `
+                            <div class="flex items-center space-x-2 min-w-0">
+                                <span class="text-xl shrink-0">${ticket.icon}</span>
+                                <div class="min-w-0">
+                                    <div class="text-xs font-extrabold text-slate-800 truncate">${ticket.name}チケット</div>
+                                    <div class="text-[10px] font-bold text-slate-400">交換日: ${ticket.date || ''}</div>
+                                </div>
+                            </div>
+                            <div class="shrink-0 flex items-center space-x-1">
+                                ${isConfirming ? `
+                                    <button type="button" onclick="confirmResetTicket('${ticket.id}')" class="px-2.5 py-1.5 bg-rose-500 hover:bg-rose-400 text-white font-extrabold text-[10px] rounded-lg active:scale-95">
+                                        消費する
+                                    </button>
+                                    <button type="button" onclick="cancelResetTicket()" class="px-2 py-1.5 bg-slate-200 text-slate-600 font-extrabold text-[10px] rounded-lg active:scale-95">
+                                        やめる
+                                    </button>
+                                ` : `
+                                    <button type="button" onclick="requestResetTicket('${ticket.id}')" class="px-2.5 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold text-[10px] rounded-lg shadow-2xs active:scale-95">
+                                        リセット
+                                    </button>
+                                `}
+                            </div>
+                        `;
+                        ownedListEl.appendChild(row);
+                    });
+                }
+            }
+        }
+
+        function exchangeTicket(ticketTypeId) {
+            const item = REWARD_TICKETS.find(t => t.id === ticketTypeId);
+            const player = accounts[currentPlayerIndex] || accounts[0];
+            const msgEl = document.getElementById('ticket-shop-msg');
+            if (!item || !player) return;
+
+            if (player.totalPoints < item.cost) {
+                const shortage = item.cost - player.totalPoints;
+                if (msgEl) {
+                    msgEl.textContent = `⚠️ あと ${shortage.toLocaleString()} pt たりないよ！`;
+                    msgEl.className = 'text-[11px] font-extrabold text-rose-500 text-center';
+                    msgEl.classList.remove('hidden');
+                }
+                return;
+            }
+
+            player.totalPoints -= item.cost;
+            if (!Array.isArray(player.tickets)) player.tickets = [];
+            player.tickets.push({
+                id: `tk_${Date.now()}_${Math.floor(Math.random() * 10000)}`,
+                type: item.id,
+                name: item.name,
+                icon: item.icon,
+                cost: item.cost,
+                date: getTodayDateString()
+            });
+
+            pendingResetTicketId = null;
+            saveAccounts();
+            updateSelectScreenUI();
+            updateHomeScreenUI();
+            renderTicketShopUI();
+            playSound('clear');
+
+            if (msgEl) {
+                msgEl.textContent = `🎉 「${item.icon} ${item.name}チケット」と交換したよ！`;
+                msgEl.className = 'text-[11px] font-extrabold text-emerald-600 text-center';
+                msgEl.classList.remove('hidden');
+            }
+        }
+
+        function requestResetTicket(ticketId) {
+            pendingResetTicketId = ticketId;
+            renderTicketShopUI();
+        }
+
+        function cancelResetTicket() {
+            pendingResetTicketId = null;
+            renderTicketShopUI();
+        }
+
+        function confirmResetTicket(ticketId) {
+            const player = accounts[currentPlayerIndex] || accounts[0];
+            if (!player || !Array.isArray(player.tickets)) return;
+            const target = player.tickets.find(t => t.id === ticketId);
+            player.tickets = player.tickets.filter(t => t.id !== ticketId);
+            pendingResetTicketId = null;
+            saveAccounts();
+            renderTicketShopUI();
+
+            const msgEl = document.getElementById('ticket-shop-msg');
+            if (msgEl && target) {
+                msgEl.textContent = `✅ 「${target.icon} ${target.name}チケット」を消費（リセット）しました！`;
+                msgEl.className = 'text-[11px] font-extrabold text-sky-600 text-center';
+                msgEl.classList.remove('hidden');
+            }
+        }
+
+        // 2.3 学習状況分析（不正解1回につき正解5回で「にがて」解除）
+        function isWeakRecord(c, w) {
+            return w > 0 && c < w * 5;
+        }
+
+        function analyzeItems(items, player) {
+            const stats = player.wordStats || {};
+            const weakItems = [];
+            const unlearnedItems = [];
+            const masteredItems = [];
+
+            items.forEach(item => {
+                const record = stats[item.id];
+                const c = record ? (record.correct || 0) : 0;
+                const w = record ? (record.wrong || 0) : 0;
+
+                if (c === 0 && w === 0) {
+                    unlearnedItems.push(item);
+                } else if (isWeakRecord(c, w)) {
+                    weakItems.push(item);
+                } else if (c > 0) {
+                    masteredItems.push(item);
+                } else {
+                    weakItems.push(item);
+                }
+            });
+
+            const total = items.length;
+            // 間違えた問題（「にがて」状態の問題）は％に反映せず、「おぼえた」問題のみで計算する
+            const learnedCount = masteredItems.length;
+            const coveragePercent = total > 0 ? Math.round((learnedCount / total) * 100) : 0;
+
+            return {
+                total,
+                learnedCount,
+                coveragePercent,
+                weakItems,
+                unlearnedItems,
+                masteredItems
+            };
+        }
+
+        function getPlayerWordAnalysis(player, level = appSettings.targetLevel) {
+            const res = analyzeItems(getWordsByLevel(level), player);
+            return {
+                total: res.total,
+                learnedCount: res.learnedCount,
+                coveragePercent: res.coveragePercent,
+                weakWords: res.weakItems,
+                unlearnedWords: res.unlearnedItems,
+                masteredWords: res.masteredItems
+            };
+        }
+
+        function getPlayerGrammarAnalysis(player, level = appSettings.targetLevel) {
+            const res = analyzeItems(getGrammarByLevel(level), player);
+            return {
+                total: res.total,
+                learnedCount: res.learnedCount,
+                coveragePercent: res.coveragePercent,
+                weakGrammars: res.weakItems,
+                unlearnedGrammars: res.unlearnedItems,
+                masteredGrammars: res.masteredItems
+            };
+        }
+
+        // ==========================================
+        // 3. 音声再生エンジン（iPhone / Android / プレビュー完全対応）
+        // ==========================================
+        let audioCtx = null;
+        let isSpeechPrimed = false;
+        let cachedEnVoice = null;
+        window.currentUtterance = null;
+        let audioTimeoutTimer = null;
+
+        function isIOSDevice() {
+            const ua = navigator.userAgent || '';
+            return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        }
+
+        function loadEnglishVoice() {
+            if (!('speechSynthesis' in window)) return null;
+            const voices = window.speechSynthesis.getVoices();
+            if (!voices || voices.length === 0) return null;
+
+            cachedEnVoice =
+                voices.find(v => (v.lang === 'en-US' || v.lang === 'en_US') && (v.name.includes('Samantha') || v.name.includes('Google') || v.default)) ||
+                voices.find(v => v.lang === 'en-US' || v.lang === 'en_US') ||
+                voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+
+            return cachedEnVoice;
+        }
+
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) {
+                        audioCtx = new AudioContextClass();
+                    }
+                }
+                if (audioCtx) {
+                    if (audioCtx.state === 'suspended') {
+                        audioCtx.resume();
+                    }
+                    // iOSのオーディオロック確実解除用：極小無音バッファを再生
+                    if (isIOSDevice() && !isSpeechPrimed) {
+                        const buffer = audioCtx.createBuffer(1, 1, 22050);
+                        const source = audioCtx.createBufferSource();
+                        source.buffer = buffer;
+                        source.connect(audioCtx.destination);
+                        source.start(0);
+                    }
+                }
+                if ('speechSynthesis' in window && !isSpeechPrimed) {
+                    loadEnglishVoice();
+                    if (isIOSDevice()) {
+                        // iOS Safariの音声合成を初回タップで起こす
+                        const dummy = new SpeechSynthesisUtterance('');
+                        dummy.volume = 0;
+                        window.speechSynthesis.speak(dummy);
+                    }
+                    isSpeechPrimed = true;
+                }
+            } catch (e) {
+                console.warn('オーディオ初期化スキップ:', e);
+            }
+        }
+
+        function playOnlineAudioTTS(text, onSuccess, onFail) {
+            const player = document.getElementById('tts-audio-player');
+            if (!player) {
+                if (onFail) onFail();
+                return;
+            }
+            if (audioTimeoutTimer) {
+                clearTimeout(audioTimeoutTimer);
+                audioTimeoutTimer = null;
+            }
+
+            const encoded = encodeURIComponent(text);
+            const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&ttsspeed=0.85&q=${encoded}`;
+
+            let handled = false;
+            const handleFailOnce = (reason) => {
+                if (handled) return;
+                handled = true;
+                if (audioTimeoutTimer) {
+                    clearTimeout(audioTimeoutTimer);
+                    audioTimeoutTimer = null;
+                }
+                if (onFail) onFail(reason);
+            };
+
+            player.onerror = () => handleFailOnce('audio error');
+            player.onplaying = () => {
+                if (handled) return;
+                handled = true;
+                if (audioTimeoutTimer) {
+                    clearTimeout(audioTimeoutTimer);
+                    audioTimeoutTimer = null;
+                }
+                if (onSuccess) onSuccess();
+            };
+
+            audioTimeoutTimer = setTimeout(() => {
+                handleFailOnce('timeout');
+            }, 1200);
+
+            player.pause();
+            player.src = url;
+            player.load();
+
+            const playPromise = player.play();
+            if (playPromise !== undefined) {
+                playPromise.catch((err) => handleFailOnce(err));
+            }
+        }
+
+        function speakWithWebSpeech(text, onResult) {
+            if (!('speechSynthesis' in window)) {
+                if (onResult) onResult('none');
+                return;
+            }
+            try {
+                if (window.speechSynthesis.paused) {
+                    window.speechSynthesis.resume();
+                }
+                window.speechSynthesis.cancel();
+
+                const utterance = new SpeechSynthesisUtterance(text);
+                window.currentUtterance = utterance;
+                utterance.lang = 'en-US';
+                utterance.rate = isIOSDevice() ? 0.9 : 0.85;
+                utterance.pitch = 1.0;
+                utterance.volume = 1.0;
+
+                const voice = cachedEnVoice || loadEnglishVoice();
+                if (voice) utterance.voice = voice;
+
+                utterance.onerror = () => {
+                    if (onResult) onResult('none');
+                };
+
+                window.speechSynthesis.speak(utterance);
+                if (onResult) onResult('speech');
+            } catch (e) {
+                if (onResult) onResult('none');
+            }
+        }
+
+        function speakEnglish(text, immediate = false, onResult = null) {
+            if (!text) return;
+            // iPhone（iOS）はオンライン音声待ちで自動再生ブロックにかかるため、待機ゼロで内蔵英語音声を最優先
+            if (isIOSDevice()) {
+                speakWithWebSpeech(text, onResult);
+                return;
+            }
+            // Android・PC・プレビュー環境はオンラインTTS → Web Speech APIハイブリッド
+            playOnlineAudioTTS(
+                text,
+                () => { if (onResult) onResult('audio'); },
+                () => { speakWithWebSpeech(text, onResult); }
+            );
+        }
+
+        function testVoice() {
+            initAudio();
+            const statusEl = document.getElementById('voice-test-status');
+            statusEl.textContent = '🔊 「Hello! Good luck!」を再生中...';
+            statusEl.className = 'text-[11px] text-sky-600 font-extrabold';
+
+            speakEnglish('Hello! Good luck!', true, (method) => {
+                if (method === 'audio') {
+                    statusEl.textContent = '✅ 音声OK！（オーディオで再生しました）';
+                    statusEl.className = 'text-[11px] text-emerald-600 font-extrabold';
+                } else if (method === 'speech') {
+                    statusEl.textContent = '✅ 音声OK！（端末の英語音声で再生しました）';
+                    statusEl.className = 'text-[11px] text-emerald-600 font-extrabold';
+                } else {
+                    statusEl.textContent = '⚠️ 音声が出ない場合は音量・マナーモードOFFを確認してね';
+                    statusEl.className = 'text-[11px] text-rose-500 font-extrabold';
+                }
+            });
+        }
+
+        function playSound(type) {
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                const runTone = () => {
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+
+                    if (type === 'correct') {
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(659.25, now);
+                        osc.frequency.setValueAtTime(880.00, now + 0.11);
+                        gain.gain.setValueAtTime(0.25, now);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                        osc.start(now);
+                        osc.stop(now + 0.35);
+                    } else if (type === 'combo') {
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(523.25, now);
+                        osc.frequency.setValueAtTime(659.25, now + 0.08);
+                        osc.frequency.setValueAtTime(783.99, now + 0.16);
+                        osc.frequency.setValueAtTime(1046.50, now + 0.24);
+                        gain.gain.setValueAtTime(0.28, now);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
+                        osc.start(now);
+                        osc.stop(now + 0.45);
+                    } else if (type === 'wrong') {
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(160, now);
+                        osc.frequency.setValueAtTime(130, now + 0.15);
+                        gain.gain.setValueAtTime(0.2, now);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                        osc.start(now);
+                        osc.stop(now + 0.35);
+                    } else if (type === 'clear') {
+                        const notes = [523.25, 659.25, 783.99, 1046.50];
+                        notes.forEach((freq, idx) => {
+                            const o = audioCtx.createOscillator();
+                            const g = audioCtx.createGain();
+                            o.type = 'triangle';
+                            o.connect(g);
+                            g.connect(audioCtx.destination);
+                            o.frequency.setValueAtTime(freq, now + idx * 0.12);
+                            g.gain.setValueAtTime(0.25, now + idx * 0.12);
+                            g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.12 + 0.4);
+                            o.start(now + idx * 0.12);
+                            o.stop(now + idx * 0.12 + 0.4);
+                        });
+                    }
+                };
+
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume().then(runTone).catch(() => {});
+                } else {
+                    runTone();
+                }
+            } catch (e) {
+                console.warn('効果音再生スキップ:', e);
+            }
+        }
+
+        if ('speechSynthesis' in window) {
+            loadEnglishVoice();
+            window.speechSynthesis.onvoiceschanged = () => {
+                loadEnglishVoice();
+            };
+        }
+
+        // ==========================================
+        // 4. 単語追加モード（CSV一括・AIプロンプトコピー・1語追加・削除）
+        // ==========================================
+        function openAddWordsModal() {
+            const levelSelect = document.getElementById('add-word-level');
+            levelSelect.value = (appSettings.targetLevel === '総合') ? '4級' : appSettings.targetLevel;
+            document.getElementById('csv-import-msg').classList.add('hidden');
+            document.getElementById('single-add-msg').classList.add('hidden');
+            document.getElementById('ai-prompt-copy-msg').classList.add('hidden');
+            updateAiPromptPreview();
+            renderCustomWordsList();
+            switchAddWordTab('csv');
+            document.getElementById('modal-add-words').classList.remove('hidden');
+        }
+
+        function closeAddWordsModal() {
+            document.getElementById('modal-add-words').classList.add('hidden');
+        }
+
+        function switchAddWordTab(tab) {
+            ['csv', 'single', 'list'].forEach(t => {
+                document.getElementById(`add-panel-${t}`).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`add-tab-${t}`);
+                btn.className = (t === tab)
+                    ? 'py-1.5 rounded-lg font-extrabold text-xs bg-sky-500 text-white shadow-2xs'
+                    : 'py-1.5 rounded-lg font-extrabold text-xs text-slate-600';
+            });
+            if (tab === 'list') renderCustomWordsList();
+        }
+
+        function updateAiPromptPreview() {
+            const level = document.getElementById('add-word-level').value;
+            const promptText = `英検${level}レベルの頻出英単語を30語、以下のCSV形式（ヘッダー行あり・余計な説明文なし・コードブロック内のみ）で作成してください。\ncategory,word,answer,dummy1,dummy2,dummy3\n${level},例(英単語),正解の日本語訳,ダミー訳1,ダミー訳2,ダミー訳3\n※dummy1〜3は同じ品詞で紛らわしい日本語訳にしてください。カンマは訳の中に使わないでください。`;
+            document.getElementById('ai-prompt-textarea').value = promptText;
+        }
+
+        function copyAiPrompt() {
+            const ta = document.getElementById('ai-prompt-textarea');
+            ta.select();
+            ta.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                document.getElementById('ai-prompt-copy-msg').classList.remove('hidden');
+            } catch (e) {
+                console.warn('コピー失敗:', e);
+            }
+        }
+
+        function normalizeLevelText(rawCat, fallbackLevel) {
+            const s = (rawCat || '').trim();
+            if (s.includes('準2')) return '準2級';
+            if (s.includes('5級') || s === '5') return '5級';
+            if (s.includes('4級') || s === '4') return '4級';
+            if (s.includes('3級') || s === '3') return '3級';
+            if (s.includes('2級') || s === '2') return '2級';
+            if (s.includes('1級') || s === '1') return '1級';
+            return fallbackLevel;
+        }
+
+        function importCustomCsv() {
+            const raw = document.getElementById('csv-import-input').value.trim();
+            const selectedLevel = document.getElementById('add-word-level').value;
+            const msgEl = document.getElementById('csv-import-msg');
+
+            if (!raw) {
+                msgEl.textContent = '⚠️ CSVデータを貼り付けてね！';
+                msgEl.className = 'text-[11px] font-extrabold text-rose-500';
+                msgEl.classList.remove('hidden');
+                return;
+            }
+
+            const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('```'));
+            let added = 0;
+
+            lines.forEach(line => {
+                const cols = parseCsvLine(line);
+                if (cols.length < 5) return;
+                // ヘッダー行スキップ
+                if (cols[0].toLowerCase() === 'category' || cols[0].toLowerCase() === 'word') return;
+
+                let level = selectedLevel;
+                let genre = `英検${selectedLevel}`;
+                let en, ja, d1, d2, d3;
+
+                if (cols.length >= 6) {
+                    level = normalizeLevelText(cols[0], selectedLevel);
+                    genre = cols[0] || `英検${level}`;
+                    [, en, ja, d1, d2, d3] = cols;
+                } else {
+                    [en, ja, d1, d2, d3] = cols;
+                }
+
+                if (!en || !ja) return;
+
+                customWords.push({
+                    id: `cw_${Date.now()}_${Math.floor(Math.random() * 100000)}_${added}`,
+                    level,
+                    genre,
+                    en,
+                    ja,
+                    dummy: [d1 || 'べつの意味1', d2 || 'べつの意味2', d3 || 'べつの意味3']
+                });
+                added++;
+            });
+
+            if (added > 0) {
+                saveCustomWords();
+                document.getElementById('csv-import-input').value = '';
+                renderCustomWordsList();
+                updateSelectScreenUI();
+                updateHomeScreenUI();
+                msgEl.textContent = `✅ ${added}語を追加しました！`;
+                msgEl.className = 'text-[11px] font-extrabold text-emerald-600';
+                msgEl.classList.remove('hidden');
+            } else {
+                msgEl.textContent = '❌ 読み込める行がありませんでした（カンマ区切りを確認してね）';
+                msgEl.className = 'text-[11px] font-extrabold text-rose-500';
+                msgEl.classList.remove('hidden');
+            }
+        }
+
+        function addSingleCustomWord() {
+            const level = document.getElementById('add-word-level').value;
+            const en = document.getElementById('single-word-en').value.trim();
+            const ja = document.getElementById('single-word-ja').value.trim();
+            const d1 = document.getElementById('single-word-d1').value.trim();
+            const d2 = document.getElementById('single-word-d2').value.trim();
+            const d3 = document.getElementById('single-word-d3').value.trim();
+            const msgEl = document.getElementById('single-add-msg');
+
+            if (!en || !ja || !d1 || !d2 || !d3) {
+                msgEl.textContent = '⚠️ 英単語・正解・ダミー3つをすべて入れてね！';
+                msgEl.className = 'text-[11px] font-extrabold text-rose-500';
+                msgEl.classList.remove('hidden');
+                return;
+            }
+
+            customWords.push({
+                id: `cw_${Date.now()}_${Math.floor(Math.random() * 100000)}`,
+                level,
+                genre: `英検${level}`,
+                en,
+                ja,
+                dummy: [d1, d2, d3]
+            });
+
+            saveCustomWords();
+            ['single-word-en', 'single-word-ja', 'single-word-d1', 'single-word-d2', 'single-word-d3'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            renderCustomWordsList();
+            updateSelectScreenUI();
+            updateHomeScreenUI();
+
+            msgEl.textContent = `✅ 「${en}」を英検${level}に追加しました！`;
+            msgEl.className = 'text-[11px] font-extrabold text-emerald-600';
+            msgEl.classList.remove('hidden');
+        }
+
+        function deleteCustomWord(id) {
+            customWords = customWords.filter(w => w.id !== id);
+            saveCustomWords();
+            renderCustomWordsList();
+            updateSelectScreenUI();
+            updateHomeScreenUI();
+        }
+
+        function renderCustomWordsList() {
+            document.getElementById('custom-word-count').textContent = customWords.length;
+            const container = document.getElementById('custom-words-list-container');
+            container.innerHTML = '';
+
+            if (customWords.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-slate-50 rounded-xl p-5 text-center text-xs font-bold text-slate-400 border border-dashed border-slate-200">
+                        まだ追加された単語はありません
+                    </div>
+                `;
+                return;
+            }
+
+            customWords.slice().reverse().forEach(w => {
+                const row = document.createElement('div');
+                row.className = 'bg-slate-50 rounded-xl p-2.5 border border-slate-200 flex items-center justify-between space-x-2';
+                row.innerHTML = `
+                    <div class="min-w-0">
+                        <div class="flex items-center space-x-1.5">
+                            <span class="text-[10px] font-extrabold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded">${w.level}</span>
+                            <span class="text-xs font-extrabold text-slate-800 truncate">${w.en}</span>
+                        </div>
+                        <div class="text-[11px] font-bold text-slate-500 truncate">${w.ja}</div>
+                    </div>
+                    <button onclick="deleteCustomWord('${w.id}')" class="px-2 py-1 bg-rose-100 hover:bg-rose-200 text-rose-600 font-extrabold text-[10px] rounded-lg shrink-0 active:scale-95">
+                        削除
+                    </button>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        // ==========================================
+        // 5. 画面切り替え＆プレイヤー管理
+        // ==========================================
+        function switchScreen(screenId) {
+            ['screen-select', 'screen-home', 'screen-wordbook', 'screen-grammarbook', 'screen-quiz', 'screen-result'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+            const target = document.getElementById(screenId);
+            if (target) target.classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        function showNoticeModal(title, body, icon = '💡') {
+            document.getElementById('notice-icon').textContent = icon;
+            document.getElementById('notice-title').textContent = title;
+            document.getElementById('notice-body').textContent = body;
+            document.getElementById('modal-notice').classList.remove('hidden');
+        }
+
+        function closeNoticeModal() {
+            document.getElementById('modal-notice').classList.add('hidden');
+        }
+
+        function updateSelectScreenUI() {
+            accounts.forEach((acc, idx) => {
+                document.getElementById(`select-name-${idx}`).textContent = acc.name;
+                document.getElementById(`select-pts-${idx}`).textContent = acc.totalPoints.toLocaleString();
+                const wAnalysis = getPlayerWordAnalysis(acc);
+                const gAnalysis = getPlayerGrammarAnalysis(acc);
+                document.getElementById(`select-mastery-${idx}`).textContent = wAnalysis.coveragePercent;
+                document.getElementById(`select-grammar-mastery-${idx}`).textContent = gAnalysis.coveragePercent;
+            });
+        }
+
+        function selectPlayer(idx) {
+            initAudio();
+            currentPlayerIndex = idx;
+            updateHomeScreenUI();
+            switchScreen('screen-home');
+        }
+
+        function goToSelectScreen() {
+            updateSelectScreenUI();
+            switchScreen('screen-select');
+        }
+
+        function openNameModal(idx) {
+            editingPlayerIndex = idx;
+            const input = document.getElementById('input-player-name');
+            input.value = accounts[idx].name;
+            document.getElementById('modal-name').classList.remove('hidden');
+            setTimeout(() => input.focus(), 100);
+        }
+
+        function closeNameModal() {
+            document.getElementById('modal-name').classList.add('hidden');
+        }
+
+        function savePlayerName() {
+            const input = document.getElementById('input-player-name');
+            const newName = input.value.trim();
+            if (newName.length > 0) {
+                accounts[editingPlayerIndex].name = newName;
+                saveAccounts();
+                updateSelectScreenUI();
+                updateHomeScreenUI();
+            }
+            closeNameModal();
+        }
+
+        // ==========================================
+        // 6. マイページ＆カレンダー描画
+        // ==========================================
+        function updateHomeScreenUI() {
+            const player = accounts[currentPlayerIndex] || accounts[0];
+            const level = appSettings.targetLevel;
+            const levelLabel = formatLevelName(level);
+
+            document.getElementById('home-avatar').textContent = player.avatar;
+            document.getElementById('home-player-name').textContent = player.name;
+            document.getElementById('home-total-pts').textContent = player.totalPoints.toLocaleString();
+            document.getElementById('home-max-combo').textContent = player.maxCombo;
+            document.getElementById('home-level-badge').textContent = levelLabel;
+            document.getElementById('home-current-level-inline').textContent = levelLabel;
+
+            const pinBadge = document.getElementById('home-pin-badge');
+            if (player.pin && /^\d{4}$/.test(player.pin)) {
+                pinBadge.textContent = `🔑 PIN:${player.pin}`;
+                pinBadge.className = 'text-[10px] font-extrabold text-emerald-600';
+            } else {
+                pinBadge.textContent = 'PIN未設定';
+                pinBadge.className = 'text-[10px] font-bold text-slate-400';
+            }
+
+            // 単語マスター率（選択中の級）
+            const wAnalysis = getPlayerWordAnalysis(player, level);
+            document.getElementById('home-word-mastery-title').textContent = `単語マスター率（${levelLabel}）`;
+            document.getElementById('home-mastery-percent').textContent = wAnalysis.coveragePercent;
+            document.getElementById('home-mastery-count').textContent = `${wAnalysis.learnedCount}/${wAnalysis.total}語`;
+            document.getElementById('home-mastery-bar').style.width = `${wAnalysis.coveragePercent}%`;
+
+            // 文法マスター率（選択中の級）
+            const gAnalysis = getPlayerGrammarAnalysis(player, level);
+            document.getElementById('home-grammar-mastery-title').textContent = `文法マスター率（${levelLabel}）`;
+            document.getElementById('home-grammar-mastery-percent').textContent = gAnalysis.coveragePercent;
+            document.getElementById('home-grammar-mastery-count').textContent = `${gAnalysis.learnedCount}/${gAnalysis.total}問`;
+            document.getElementById('home-grammar-mastery-bar').style.width = `${gAnalysis.coveragePercent}%`;
+
+            // 今日の勉強ボタンの文言
+            const wCount = appSettings.dailyWordCount;
+            const gCount = appSettings.dailyGrammarCount;
+            const dailyText = gCount > 0
+                ? `今日の勉強（単語${wCount}問＋文法${gCount}問）`
+                : `今日の勉強（単語${wCount}問）`;
+            document.getElementById('btn-daily-study-label').textContent = dailyText;
+            document.getElementById('btn-grammar-start-label').textContent = `✏️ 4択英文法（${levelLabel}）`;
+
+            // にがて特訓ボタン（対象0問のときは無効化）
+            const weakTotal = wAnalysis.weakWords.length + gAnalysis.weakGrammars.length;
+            const weakBtn = document.getElementById('btn-weak-training');
+            document.getElementById('badge-weak-count').textContent = `対象 ${weakTotal}問`;
+            if (weakTotal === 0) {
+                weakBtn.disabled = true;
+                weakBtn.className = 'py-3 px-2.5 bg-slate-200 text-slate-400 font-extrabold text-xs sm:text-sm rounded-2xl flex flex-col items-center justify-center relative cursor-not-allowed';
+            } else {
+                weakBtn.disabled = false;
+                weakBtn.className = 'btn-3d py-3 px-2.5 bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-400 hover:to-orange-400 text-white font-extrabold text-xs sm:text-sm rounded-2xl shadow-[0_4px_0_#be123c] flex flex-col items-center justify-center relative';
+            }
+
+            // 未学習チャレンジボタン
+            const unlearnedTotal = wAnalysis.unlearnedWords.length;
+            document.getElementById('badge-unlearned-count').textContent = `残り ${unlearnedTotal}語`;
+
+            // ジャンルボタン表示切替（5級・総合は5級ジャンルグリッド表示、4級〜1級はシンプルボタン）
+            const genreGrid = document.getElementById('home-genre-grid');
+            const singleLevelWord = document.getElementById('home-level-word-single');
+            if (level === '5級' || level === '総合') {
+                genreGrid.classList.remove('hidden');
+                singleLevelWord.classList.add('hidden');
+            } else {
+                genreGrid.classList.add('hidden');
+                singleLevelWord.classList.remove('hidden');
+                document.getElementById('home-level-word-btn-label').textContent = `${levelLabel}の単語を解く（${wAnalysis.total}語）`;
+            }
+
+            renderCalendar();
+        }
+
+        function setGameMode(mode) {
+            gameMode = mode;
+            const btnNormal = document.getElementById('mode-btn-normal');
+            const btnListening = document.getElementById('mode-btn-listening');
+            const desc = document.getElementById('mode-desc');
+
+            if (mode === 'normal') {
+                btnNormal.className = 'py-2.5 px-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center space-x-1.5 bg-sky-500 text-white shadow-sm transition';
+                btnListening.className = 'py-2.5 px-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center space-x-1.5 text-slate-500 hover:text-slate-700 transition';
+                desc.textContent = '英単語のスペルと音声を聞いて意味を当てよう！';
+            } else {
+                btnListening.className = 'py-2.5 px-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center space-x-1.5 bg-indigo-500 text-white shadow-sm transition';
+                btnNormal.className = 'py-2.5 px-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center space-x-1.5 text-slate-500 hover:text-slate-700 transition';
+                desc.textContent = '単語は「？？？」ヒミツ！耳だけで聞き取ろう！';
+            }
+        }
+
+        function getTodayDateString() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function renderCalendar() {
+            const player = accounts[currentPlayerIndex] || accounts[0];
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth();
+            const todayDate = now.getDate();
+
+            document.getElementById('calendar-month-title').textContent = `${year}年${month + 1}月`;
+
+            const firstDayOfWeek = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            const grid = document.getElementById('calendar-grid');
+            grid.innerHTML = '';
+
+            for (let i = 0; i < firstDayOfWeek; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = 'h-10';
+                grid.appendChild(emptyCell);
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const hasStamp = player.stamps.includes(dateStr);
+                const isToday = (day === todayDate);
+
+                const cell = document.createElement('div');
+                cell.className = `h-10 rounded-xl flex flex-col items-center justify-center relative text-xs font-extrabold border ${
+                    isToday ? 'border-amber-400 bg-amber-50/70' : 'border-slate-100 bg-slate-50/50'
+                }`;
+
+                if (hasStamp) {
+                    cell.innerHTML = `
+                        <span class="text-[10px] text-slate-400 leading-none">${day}</span>
+                        <span class="text-lg leading-none -mt-0.5">💮</span>
+                    `;
+                } else {
+                    cell.innerHTML = `<span class="${isToday ? 'text-amber-600' : 'text-slate-600'}">${day}</span>`;
+                }
+
+                grid.appendChild(cell);
+            }
+        }
+
+        // ==========================================
+        // 7. クイズ進行ロジック
+        // ==========================================
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // よく正解する問題（正解2回以上かつ間違いより多く、にがてではない）をなるべく除外して抽出
+        function pickSmartQuestions(pool, count, player) {
+            if (!pool || pool.length === 0 || count <= 0) return [];
+            const stats = player.wordStats || {};
+            const priorityPool = pool.filter(item => {
+                const rec = stats[item.id];
+                if (!rec) return true;
+                const c = rec.correct || 0;
+                const w = rec.wrong || 0;
+                if (isWeakRecord(c, w)) return true;
+                return !(c >= 2 && c > w);
+            });
+
+            let selected = shuffleArray(priorityPool);
+            if (selected.length < count) {
+                const remaining = shuffleArray(pool.filter(item => !selected.some(s => s.id === item.id)));
+                selected = selected.concat(remaining);
+            }
+            while (selected.length < count && pool.length > 0) {
+                selected = selected.concat(shuffleArray(pool));
+            }
+            return selected.slice(0, count);
+        }
+
+        function startGame(genre) {
+            initAudio();
+            selectedGenre = genre;
+            const player = accounts[currentPlayerIndex] || accounts[0];
+            const level = appSettings.targetLevel;
+            const levelLabel = formatLevelName(level);
+            const levelWords = getWordsByLevel(level);
+            const levelGrammars = getGrammarByLevel(level);
+            const wAnalysis = getPlayerWordAnalysis(player, level);
+            const gAnalysis = getPlayerGrammarAnalysis(player, level);
+
+            const targetWordCount = appSettings.dailyWordCount || 20;
+            const targetGrammarCount = appSettings.dailyGrammarCount > 0 ? appSettings.dailyGrammarCount : 10;
+
+            let questions = [];
+
+            if (genre === '今日の勉強') {
+                const wordPart = levelWords.length > 0 ? pickSmartQuestions(levelWords, targetWordCount, player) : [];
+                const grammarPart = (appSettings.dailyGrammarCount > 0 && levelGrammars.length > 0)
+                    ? pickSmartQuestions(levelGrammars, appSettings.dailyGrammarCount, player)
+                    : [];
+                questions = [...wordPart, ...grammarPart];
+                if (questions.length === 0) {
+                    showNoticeModal('問題がありません', `${levelLabel}の単語がまだ登録されていません。「➕ 単語追加モード」から追加してね！`, '📚');
+                    return;
+                }
+            } else if (genre === 'にがて特訓') {
+                // にがて特訓は本当に「にがて」判定の問題だけを出題（水増しなし）
+                const weakAll = [...wAnalysis.weakWords, ...gAnalysis.weakGrammars];
+                if (weakAll.length === 0) {
+                    showNoticeModal('にがて問題はありません！', `${levelLabel}のにがて問題は0問だよ！すばらしい！`, '🎉');
+                    return;
+                }
+                questions = shuffleArray(weakAll).slice(0, Math.min(weakAll.length, 20));
+            } else if (genre === '未学習チャレンジ') {
+                if (wAnalysis.unlearnedWords.length === 0) {
+                    if (levelWords.length === 0) {
+                        showNoticeModal('単語がありません', `${levelLabel}の単語がまだありません。「➕ 単語追加モード」から追加してね！`, '🌱');
+                    } else {
+                        showNoticeModal('ぜんぶ学習ずみ！', `${levelLabel}の単語はすべて1回以上チャレンジ済みだよ！`, '🏆');
+                    }
+                    return;
+                }
+                questions = shuffleArray(wAnalysis.unlearnedWords).slice(0, Math.min(wAnalysis.unlearnedWords.length, targetWordCount));
+            } else if (genre === '英文法') {
+                if (levelGrammars.length === 0) {
+                    showNoticeModal('文法問題がありません', `${levelLabel}の文法問題はありません。`, '✏️');
+                    return;
+                }
+                questions = pickSmartQuestions(levelGrammars, targetGrammarCount, player);
+            } else if (genre === 'すべて') {
+                if (levelWords.length === 0) {
+                    showNoticeModal('単語がありません', `${levelLabel}の単語がまだ登録されていません。「➕ 単語追加モード」からCSVやAIプロンプトで追加してね！`, '📚');
+                    return;
+                }
+                questions = pickSmartQuestions(levelWords, targetWordCount, player);
+            } else {
+                const genrePool = levelWords.filter(w => w.genre === genre);
+                if (genrePool.length === 0) {
+                    showNoticeModal('単語がありません', `「${genre}」の単語がありません。`, '📚');
+                    return;
+                }
+                questions = pickSmartQuestions(genrePool, targetWordCount, player);
+            }
+
+            quizQuestions = questions;
+            currentQuestionIndex = 0;
+            sessionScore = 0;
+            currentCombo = 0;
+            sessionMaxCombo = 0;
+            sessionCorrectCount = 0;
+
+            document.getElementById('quiz-total-num').textContent = quizQuestions.length;
+            document.getElementById('quiz-session-score').textContent = '0';
+            document.getElementById('quiz-genre-badge').textContent = `${levelLabel} / ${genre}`;
+            document.getElementById('combo-badge').classList.add('hidden');
+
+            switchScreen('screen-quiz');
+            showQuestion(true);
+        }
+
+        function restartSameQuiz() {
+            startGame(selectedGenre);
+        }
+
+        function showQuestion(isFirstQuestion = false) {
+            isAnswering = false;
+            const q = quizQuestions[currentQuestionIndex];
+
+            document.getElementById('quiz-current-num').textContent = currentQuestionIndex + 1;
+            const progressPercent = ((currentQuestionIndex + 1) / quizQuestions.length) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${progressPercent}%`;
+
+            const wordDisplay = document.getElementById('quiz-word-display');
+            const modeLabel = document.getElementById('quiz-mode-label');
+            const speakBtn = document.getElementById('btn-speak-again');
+
+            if (q.genre === '英文法') {
+                // 英文法はカンニング防止のため、解答前は音声ボタンを隠し自動発音しない
+                const formattedQ = q.question.replace(/\(\s*1\s*\)/g, '<span class="inline-block bg-cyan-100 text-cyan-700 border-2 border-cyan-400 px-3 py-0.5 rounded-xl mx-1 font-extrabold">( 1 )</span>');
+                wordDisplay.innerHTML = `<div class="leading-relaxed">${formattedQ}</div><div class="text-sm font-bold text-slate-500 mt-2">${q.ja}</div>`;
+                wordDisplay.className = 'text-xl sm:text-2xl font-extrabold text-slate-800 tracking-wide my-2 break-words max-w-full';
+                modeLabel.innerHTML = `<i class="fa-solid fa-pen-to-square text-cyan-500 mr-1"></i>【${formatLevelName(q.level)}】( 1 ) に入る英語をえらぼう！`;
+                if (speakBtn) speakBtn.classList.add('hidden');
+            } else if (gameMode === 'listening') {
+                wordDisplay.textContent = '？？？';
+                wordDisplay.className = 'text-4xl font-extrabold text-indigo-500 tracking-widest my-2';
+                modeLabel.innerHTML = '<i class="fa-solid fa-headphones text-indigo-500 mr-1"></i>耳で聞いて意味をえらぼう！';
+                if (speakBtn) speakBtn.classList.remove('hidden');
+            } else {
+                wordDisplay.textContent = q.en;
+                wordDisplay.className = 'text-3xl sm:text-4xl font-extrabold text-slate-800 tracking-wide my-2 break-words max-w-full';
+                modeLabel.innerHTML = '<i class="fa-solid fa-volume-high text-sky-400 mr-1"></i>英語の意味をえらぼう！';
+                if (speakBtn) speakBtn.classList.remove('hidden');
+            }
+
+            const choicesContainer = document.getElementById('choices-container');
+            choicesContainer.innerHTML = '';
+
+            const allChoices = shuffleArray([q.answer || q.ja, ...q.dummy]);
+            allChoices.forEach((choiceText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-3d w-full py-4 px-5 bg-white hover:bg-sky-50 border-3 border-slate-200 text-slate-800 font-extrabold text-lg rounded-2xl shadow-[0_4px_0_#cbd5e1] text-center active:bg-sky-100';
+                btn.dataset.choiceValue = choiceText;
+                if (q.genre === '英文法') {
+                    const numSymbols = ['①', '②', '③', '④'];
+                    btn.innerHTML = `<span class="text-cyan-600 mr-2">${numSymbols[idx]}</span>${choiceText}`;
+                } else {
+                    btn.textContent = choiceText;
+                }
+                btn.onclick = () => handleAnswer(choiceText, btn);
+                choicesContainer.appendChild(btn);
+            });
+
+            // 英文法以外は出題時に自動発音（英文法は解答後に発音）
+            if (q.genre !== '英文法') {
+                if (isFirstQuestion) {
+                    speakEnglish(q.en, true);
+                } else {
+                    setTimeout(() => {
+                        speakEnglish(q.en, false);
+                    }, isIOSDevice() ? 0 : 90);
+                }
+            }
+        }
+
+        function speakCurrentWord() {
+            initAudio();
+            const q = quizQuestions[currentQuestionIndex];
+            if (q) {
+                const speechText = q.genre === '英文法' ? q.fullEn : q.en;
+                speakEnglish(speechText, true);
+            }
+        }
+
+        function handleAnswer(selectedText, clickedBtn) {
+            if (isAnswering) return;
+            isAnswering = true;
+
+            const q = quizQuestions[currentQuestionIndex];
+            const correctAnswer = q.answer || q.ja;
+            const isCorrect = (selectedText === correctAnswer);
+            const player = accounts[currentPlayerIndex] || accounts[0];
+
+            if (!player.wordStats[q.id]) {
+                player.wordStats[q.id] = { correct: 0, wrong: 0 };
+            }
+            if (isCorrect) {
+                player.wordStats[q.id].correct += 1;
+            } else {
+                player.wordStats[q.id].wrong += 1;
+            }
+            saveAccounts();
+
+            if (q.genre === '英文法') {
+                // 正解・不正解どちらでも解答後に完成英文を表示＆音声ボタンを表示して自動発音
+                const completedQ = q.question.replace(/\(\s*1\s*\)/g, `<span class="inline-block bg-emerald-100 text-emerald-700 border-2 border-emerald-400 px-3 py-0.5 rounded-xl mx-1 font-extrabold">${correctAnswer}</span>`);
+                const wordDisplay = document.getElementById('quiz-word-display');
+                wordDisplay.innerHTML = `<div class="leading-relaxed">${completedQ}</div><div class="text-sm font-bold text-slate-500 mt-2">${q.ja}</div>`;
+                const speakBtn = document.getElementById('btn-speak-again');
+                if (speakBtn) speakBtn.classList.remove('hidden');
+                speakEnglish(q.fullEn, true);
+            } else if (gameMode === 'listening') {
+                const wordDisplay = document.getElementById('quiz-word-display');
+                wordDisplay.textContent = q.en;
+                wordDisplay.className = 'text-3xl sm:text-4xl font-extrabold text-indigo-600 tracking-wide my-2 animate-pop';
+            }
+
+            const buttons = document.getElementById('choices-container').querySelectorAll('button');
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                const val = btn.dataset.choiceValue || btn.textContent;
+                if (val === correctAnswer) {
+                    btn.className = 'w-full py-4 px-5 bg-emerald-500 border-3 border-emerald-600 text-white font-extrabold text-lg rounded-2xl shadow-sm text-center';
+                } else if (btn === clickedBtn && !isCorrect) {
+                    btn.className = 'w-full py-4 px-5 bg-rose-500 border-3 border-rose-600 text-white font-extrabold text-lg rounded-2xl shadow-sm text-center animate-shake';
+                } else {
+                    btn.className = 'w-full py-4 px-5 bg-slate-100 border-3 border-slate-200 text-slate-400 font-extrabold text-lg rounded-2xl text-center opacity-60';
+                }
+            });
+
+            if (isCorrect) {
+                currentCombo++;
+                sessionCorrectCount++;
+                if (currentCombo > sessionMaxCombo) {
+                    sessionMaxCombo = currentCombo;
+                }
+
+                const comboBonus = currentCombo >= 2 ? (currentCombo - 1) * 5 : 0;
+                const earned = 10 + comboBonus;
+                sessionScore += earned;
+
+                document.getElementById('quiz-session-score').textContent = sessionScore;
+
+                const comboBadge = document.getElementById('combo-badge');
+                if (currentCombo >= 2) {
+                    document.getElementById('combo-count-text').textContent = currentCombo;
+                    document.getElementById('combo-bonus-text').textContent = comboBonus;
+                    comboBadge.classList.remove('hidden');
+                    comboBadge.classList.remove('animate-pop');
+                    void comboBadge.offsetWidth;
+                    comboBadge.classList.add('animate-pop');
+                    playSound('combo');
+                } else {
+                    comboBadge.classList.add('hidden');
+                    playSound('correct');
+                }
+
+                showFeedbackOverlay(true, earned, currentCombo, q);
+
+                // 英文法・解説付き問題はOKボタン待ち。通常の英単語正解時は1.1秒後に自動進行
+                if (q.genre !== '英文法' && !q.explanation) {
+                    setTimeout(() => {
+                        hideFeedbackOverlay();
+                        goToNextQuestion();
+                    }, 1100);
+                }
+            } else {
+                currentCombo = 0;
+                document.getElementById('combo-badge').classList.add('hidden');
+                playSound('wrong');
+                showFeedbackOverlay(false, 0, 0, q);
+            }
+        }
+
+        function goToNextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizQuestions.length) {
+                showQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function proceedAfterFeedback() {
+            hideFeedbackOverlay();
+            goToNextQuestion();
+        }
+
+        function showFeedbackOverlay(isCorrect, earnedPts, combo, q) {
+            const overlay = document.getElementById('feedback-overlay');
+            const content = document.getElementById('feedback-content');
+            const icon = document.getElementById('feedback-icon');
+            const text = document.getElementById('feedback-text');
+            const sub = document.getElementById('feedback-sub');
+            const expBox = document.getElementById('feedback-explanation');
+            const okBtn = document.getElementById('feedback-ok-btn');
+
+            const hasExplanation = q && (q.genre === '英文法' || Boolean(q.explanation));
+
+            if (isCorrect) {
+                if (hasExplanation) {
+                    overlay.className = 'pointer-events-auto fixed inset-0 bg-slate-900/30 z-40 flex items-center justify-center px-4';
+                    content.className = 'bg-white px-6 py-5 rounded-3xl shadow-2xl border-4 border-emerald-400 text-center animate-pop max-w-sm w-full';
+                    okBtn.className = 'mt-4 w-full py-3 bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold text-base rounded-2xl shadow-[0_4px_0_#059669] active:translate-y-1 transition';
+                    okBtn.classList.remove('hidden');
+                } else {
+                    overlay.className = 'pointer-events-none fixed inset-0 z-40 flex items-center justify-center px-4';
+                    content.className = 'bg-white/95 px-6 py-5 rounded-3xl shadow-2xl border-4 border-emerald-400 text-center animate-pop max-w-sm w-full';
+                    okBtn.classList.add('hidden');
+                }
+                icon.textContent = combo >= 3 ? '🎉' : '⭕';
+                text.textContent = combo >= 2 ? `${combo}れんぞく せいかい！` : 'せいかい！';
+                text.className = 'text-2xl font-extrabold text-emerald-600';
+                sub.textContent = `+${earnedPts} pt`;
+                sub.className = 'text-base font-extrabold text-amber-500 mt-1';
+            } else {
+                overlay.className = 'pointer-events-auto fixed inset-0 bg-slate-900/30 z-40 flex items-center justify-center px-4';
+                content.className = 'bg-white px-6 py-5 rounded-3xl shadow-2xl border-4 border-rose-400 text-center animate-pop max-w-sm w-full';
+                icon.textContent = '💦';
+                text.textContent = 'おしい！';
+                text.className = 'text-2xl font-extrabold text-rose-500';
+                const correctDisp = q ? (q.answer || q.ja) : '';
+                sub.innerHTML = `<span class="text-xs text-slate-400 block mb-0.5">せいかいは…</span><span class="text-lg text-slate-800">${correctDisp}</span>`;
+                sub.className = 'font-extrabold mt-1';
+                okBtn.className = 'mt-4 w-full py-3 bg-rose-500 hover:bg-rose-400 text-white font-extrabold text-base rounded-2xl shadow-[0_4px_0_#be123c] active:translate-y-1 transition';
+                okBtn.classList.remove('hidden');
+            }
+
+            if (q && q.explanation) {
+                expBox.innerHTML = `<div class="text-cyan-700 font-extrabold mb-1"><i class="fa-solid fa-lightbulb text-amber-400 mr-1"></i>かいせつ</div><div>${q.explanation}</div>`;
+                expBox.classList.remove('hidden');
+            } else {
+                expBox.classList.add('hidden');
+            }
+
+            overlay.classList.remove('hidden');
+        }
+
+        function hideFeedbackOverlay() {
+            document.getElementById('feedback-overlay').classList.add('hidden');
+        }
+
+        function finishQuiz() {
+            playSound('clear');
+
+            const player = accounts[currentPlayerIndex] || accounts[0];
+            player.totalPoints += sessionScore;
+            if (sessionMaxCombo > player.maxCombo) {
+                player.maxCombo = sessionMaxCombo;
+            }
+
+            const todayStr = getTodayDateString();
+            const isFirstStampToday = !player.stamps.includes(todayStr);
+            if (isFirstStampToday) {
+                player.stamps.push(todayStr);
+            }
+
+            saveAccounts();
+
+            document.getElementById('result-earned-pts').textContent = sessionScore;
+            document.getElementById('result-correct-count').textContent = sessionCorrectCount;
+            document.getElementById('result-total-count').textContent = quizQuestions.length;
+            document.getElementById('result-max-combo').textContent = sessionMaxCombo;
+
+            const stampMsg = document.getElementById('result-stamp-msg');
+            if (isFirstStampToday) {
+                stampMsg.textContent = 'きょうの「花丸スタンプ」ゲット！';
+            } else {
+                stampMsg.textContent = 'きょうのスタンプは ゲットずみだよ！';
+            }
+
+            switchScreen('screen-result');
+        }
+
+        function backToHome() {
+            updateHomeScreenUI();
+            switchScreen('screen-home');
+        }
+
+        function confirmQuitQuiz() {
+            document.getElementById('modal-quit').classList.remove('hidden');
+        }
+
+        function closeQuitModal() {
+            document.getElementById('modal-quit').classList.add('hidden');
+        }
+
+        function quitQuizConfirmed() {
+            closeQuitModal();
+            backToHome();
+        }
+
+        // ==========================================
+        // 8. 単語ちょう（級別進捗リスト）画面ロジック
+        // ==========================================
+        function openWordbook() {
+            wbStatusFilter = 'all';
+            wbGenreFilter = 'すべて';
+            updateWordbookUI();
+            switchScreen('screen-wordbook');
+        }
+
+        function setWordbookFilter(status) {
+            wbStatusFilter = status;
+            updateWordbookUI();
+        }
+
+        function setWordbookGenre(genre) {
+            wbGenreFilter = genre;
+            updateWordbookUI();
+        }
+
+        function updateWordbookUI() {
+            const player = accounts[currentPlayerIndex] || accounts[0];
+            const level = appSettings.targetLevel;
+            const levelWords = getWordsByLevel(level);
+            const analysis = getPlayerWordAnalysis(player, level);
+
+            document.getElementById('wb-title').textContent = `単語ちょう（${formatLevelName(level)}）`;
+            document.getElementById('wb-mastery-percent').textContent = analysis.coveragePercent;
+            document.getElementById('wb-count-all').textContent = `(${analysis.total})`;
+            document.getElementById('wb-count-unlearned').textContent = `(${analysis.unlearnedWords.length})`;
+            document.getElementById('wb-count-weak').textContent = `(${analysis.weakWords.length})`;
+            document.getElementById('wb-count-mastered').textContent = `(${analysis.masteredWords.length})`;
+
+            const tabs = {
+                all: document.getElementById('wb-tab-all'),
+                unlearned: document.getElementById('wb-tab-unlearned'),
+                weak: document.getElementById('wb-tab-weak'),
+                mastered: document.getElementById('wb-tab-mastered')
+            };
+            const activeColors = {
+                all: 'bg-sky-500 text-white shadow-xs',
+                unlearned: 'bg-slate-600 text-white shadow-xs',
+                weak: 'bg-rose-500 text-white shadow-xs',
+                mastered: 'bg-emerald-500 text-white shadow-xs'
+            };
+
+            Object.keys(tabs).forEach(key => {
+                tabs[key].className = (key === wbStatusFilter)
+                    ? `py-2 px-1 rounded-xl font-extrabold text-xs transition ${activeColors[key]}`
+                    : 'py-2 px-1 rounded-xl font-extrabold text-xs bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+            });
+
+            // ジャンル絞り込みバーを動的構築
+            const genres = ['すべて', ...Array.from(new Set(levelWords.map(w => w.genre)))];
+            if (!genres.includes(wbGenreFilter)) wbGenreFilter = 'すべて';
+            const genreBar = document.getElementById('wb-genre-bar');
+            genreBar.innerHTML = '';
+            genres.forEach(g => {
+                const btn = document.createElement('button');
+                btn.onclick = () => setWordbookGenre(g);
+                btn.textContent = g;
+                btn.className = (g === wbGenreFilter)
+                    ? 'shrink-0 px-3 py-1 rounded-full text-xs font-extrabold bg-slate-800 text-white'
+                    : 'shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200';
+                genreBar.appendChild(btn);
+            });
+
+            let baseList = [];
+            if (wbStatusFilter === 'all') baseList = levelWords;
+            else if (wbStatusFilter === 'unlearned') baseList = analysis.unlearnedWords;
+            else if (wbStatusFilter === 'weak') baseList = analysis.weakWords;
+            else if (wbStatusFilter === 'mastered') baseList = analysis.masteredWords;
+
+            if (wbGenreFilter !== 'すべて') {
+                baseList = baseList.filter(w => w.genre === wbGenreFilter);
+            }
+
+            const listContainer = document.getElementById('wordbook-list');
+            listContainer.innerHTML = '';
+
+            if (baseList.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="bg-white rounded-2xl p-8 text-center text-slate-400 font-extrabold text-sm border-2 border-dashed border-slate-200">
+                        この条件の単語はまだないよ！
+                    </div>
+                `;
+                return;
+            }
+
+            baseList.forEach(word => {
+                const record = player.wordStats[word.id] || { correct: 0, wrong: 0 };
+                const c = record.correct || 0;
+                const w = record.wrong || 0;
+
+                let statusBadge = '';
+                let cardBorder = 'border-slate-100';
+                if (c === 0 && w === 0) {
+                    statusBadge = '<span class="text-[10px] font-extrabold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">まだやってない</span>';
+                } else if (isWeakRecord(c, w)) {
+                    const remain = (w * 5) - c;
+                    statusBadge = `<span class="text-[10px] font-extrabold bg-rose-100 text-rose-600 px-2 py-0.5 rounded-full">🔥 にがて（あと${remain}回正解で解除）</span>`;
+                    cardBorder = 'border-rose-200';
+                } else {
+                    statusBadge = '<span class="text-[10px] font-extrabold bg-emerald-100 text-emerald-600 px-2 py-0.5 rounded-full">💮 おぼえた！</span>';
+                    cardBorder = 'border-emerald-200';
+                }
+
+                const item = document.createElement('div');
+                item.className = `bg-white rounded-2xl p-3.5 shadow-xs border-2 ${cardBorder} flex items-center justify-between space-x-3`;
+                item.innerHTML = `
+                    <div class="flex-1 min-w-0">
+                        <div class="flex flex-wrap items-center gap-1 mb-1">
+                            <span class="text-[10px] font-bold bg-sky-50 text-sky-600 px-2 py-0.5 rounded-md">${word.level}</span>
+                            <span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">${word.genre}</span>
+                            ${statusBadge}
+                        </div>
+                        <div class="font-extrabold text-lg text-slate-800 truncate">${word.en}</div>
+                        <div class="text-xs font-bold text-slate-500">${word.ja}</div>
+                        <div class="flex items-center space-x-3 mt-1.5 text-[11px] font-extrabold">
+                            <span class="text-emerald-600"><i class="fa-regular fa-circle-check mr-0.5"></i>せいかい: ${c}回</span>
+                            <span class="text-rose-500"><i class="fa-regular fa-circle-xmark mr-0.5"></i>まちがい: ${w}回</span>
+                        </div>
+                    </div>
+                    <button onclick="speakEnglish('${word.en.replace(/'/g, "\\'")}', true)" class="w-11 h-11 rounded-2xl bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-700 flex items-center justify-center shrink-0 shadow-xs transition" aria-label="発音を聞く">
+                        <i class="fa-solid fa-volume-high text-base"></i>
+                    </button>
+                `;
+                listContainer.appendChild(item);
+            });
+        }
+
+        // ==========================================
+        // 9. 文法ちょう（級別進捗リスト）画面ロジック
+        // ==========================================
+        function openGrammarbook() {
+            gbStatusFilter = 'all';
+            updateGrammarbookUI();
+            switchScreen('screen-grammarbook');
+        }
+
+        function setGrammarbookFilter(status) {
+            gbStatusFilter = status;
+            updateGrammarbookUI();
+        }
+
+        function updateGrammarbookUI() {
+            const player = accounts[currentPlayerIndex] || accounts[0];
+            const level = appSettings.targetLevel;
+            const levelGrammars = getGrammarByLevel(level);
+            const analysis = getPlayerGrammarAnalysis(player, level);
+
+            document.getElementById('gb-title').textContent = `文法ちょう（${formatLevelName(level)}）`;
+            document.getElementById('gb-mastery-percent').textContent = analysis.coveragePercent;
+            document.getElementById('gb-count-all').textContent = `(${analysis.total})`;
+            document.getElementById('gb-count-unlearned').textContent = `(${analysis.unlearnedGrammars.length})`;
+            document.getElementById('gb-count-weak').textContent = `(${analysis.weakGrammars.length})`;
+            document.getElementById('gb-count-mastered').textContent = `(${analysis.masteredGrammars.length})`;
+
+            const tabs = {
+                all: document.getElementById('gb-tab-all'),
+                unlearned: document.getElementById('gb-tab-unlearned'),
+                weak: document.getElementById('gb-tab-weak'),
+                mastered: document.getElementById('gb-tab-mastered')
+            };
+            const activeColors = {
+                all: 'bg-cyan-500 text-white shadow-xs',
+                unlearned: 'bg-slate-600 text-white shadow-xs',
+                weak: 'bg-rose-500 text-white shadow-xs',
+                mastered: 'bg-emerald-500 text-white shadow-xs'
+            };
+
+            Object.keys(tabs).forEach(key => {
+                tabs[key].className = (key === gbStatusFilter)
+                    ? `py-2 px-1 rounded-xl font-extrabold text-xs transition ${activeColors[key]}`
+                    : 'py-2 px-1 rounded-xl font-extrabold text-xs bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+            });
+
+            let baseList = [];
+            if (gbStatusFilter === 'all') baseList = levelGrammars;
+            else if (gbStatusFilter === 'unlearned') baseList = analysis.unlearnedGrammars;
+            else if (gbStatusFilter === 'weak') baseList = analysis.weakGrammars;
+            else if (gbStatusFilter === 'mastered') baseList = analysis.masteredGrammars;
+
+            const listContainer = document.getElementById('grammarbook-list');
+            listContainer.innerHTML = '';
+
+            if (baseList.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="bg-white rounded-2xl p-8 text-center text-slate-400 font-extrabold text-sm border-2 border-dashed border-slate-200">
+                        この条件の文法問題はまだないよ！
+                    </div>
+                `;
+                return;
+            }
+
+            baseList.forEach(g => {
+                const record = player.wordStats[g.id] || { correct: 0, wrong: 0 };
+                const c = record.correct || 0;
+                const w = record.wrong || 0;
+
+                let statusBadge = '';
+                let cardBorder = 'border-slate-100';
+                if (c === 0 && w === 0) {
+                    statusBadge = '<span class="text-[10px] font-extrabold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">まだやってない</span>';
+                } else if (isWeakRecord(c, w)) {
+                    const remain = (w * 5) - c;
+                    statusBadge = `<span class="text-[10px] font-extrabold bg-rose-100 text-rose-600 px-2 py-0.5 rounded-full">🔥 にがて（あと${remain}回正解で解除）</span>`;
+                    cardBorder = 'border-rose-200';
+                } else {
+                    statusBadge = '<span class="text-[10px] font-extrabold bg-emerald-100 text-emerald-600 px-2 py-0.5 rounded-full">💮 おぼえた！</span>';
+                    cardBorder = 'border-emerald-200';
+                }
+
+                const completedEn = g.question.replace(/\(\s*1\s*\)/g, `<span class="text-cyan-700 bg-cyan-50 px-1.5 py-0.5 rounded border border-cyan-200">${g.answer}</span>`);
+
+                const item = document.createElement('div');
+                item.className = `bg-white rounded-2xl p-3.5 shadow-xs border-2 ${cardBorder} space-y-2`;
+                item.innerHTML = `
+                    <div class="flex items-start justify-between space-x-2">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-1 mb-1">
+                                <span class="text-[10px] font-bold bg-cyan-50 text-cyan-700 px-2 py-0.5 rounded-md">${formatLevelName(g.level)}</span>
+                                ${statusBadge}
+                            </div>
+                            <div class="font-extrabold text-sm text-slate-800 leading-relaxed">${completedEn}</div>
+                            <div class="text-xs font-bold text-slate-500 mt-0.5">${g.ja}</div>
+                        </div>
+                        <button onclick="speakEnglish('${g.fullEn.replace(/'/g, "\\'")}', true)" class="w-10 h-10 rounded-xl bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-700 flex items-center justify-center shrink-0 shadow-xs transition" aria-label="発音を聞く">
+                            <i class="fa-solid fa-volume-high text-sm"></i>
+                        </button>
+                    </div>
+                    ${g.explanation ? `<div class="bg-slate-50 rounded-xl p-2 text-[11px] font-bold text-slate-600 leading-relaxed"><i class="fa-solid fa-lightbulb text-amber-400 mr-1"></i>${g.explanation}</div>` : ''}
+                    <div class="flex items-center space-x-3 text-[11px] font-extrabold">
+                        <span class="text-emerald-600"><i class="fa-regular fa-circle-check mr-0.5"></i>せいかい: ${c}回</span>
+                        <span class="text-rose-500"><i class="fa-regular fa-circle-xmark mr-0.5"></i>まちがい: ${w}回</span>
+                    </div>
+                `;
+                listContainer.appendChild(item);
+            });
+        }
+
+        // ==========================================
+        // 10. 初期化処理
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            updateSelectScreenUI();
+        });
+    </script>
+</body>
+</html>
